@@ -144,6 +144,7 @@ public sealed class UiTests
         await WaitAsync(() => Directory.GetFiles(folderA, "ponuda*").Length == 2 && Directory.GetFiles(folderB, "ponuda*").Length == 2);
         await WaitAsync(() => Model(a).Syncs[0].Status.StartsWith("Sve je usklađeno") && Model(b).Syncs[0].Status.StartsWith("Sve je usklađeno"));
         Shot(a, "12-mape-a");
+        await WaitAsync(() => new[] { a, b }.Any(w => Model(w).Attention.Any(i => i.ActionText == "Pogledaj")));
         var clash = Model(a).Syncs[0].Notices is not null ? a : b; // sukob vidi ono računalo koje je primilo tuđu verziju
         Click(clash, "Pregled");
         Shot(clash, "12b-sukob");
