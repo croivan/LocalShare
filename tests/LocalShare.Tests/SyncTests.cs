@@ -104,8 +104,11 @@ public sealed class SyncTests : IAsyncLifetime
         Assert.Equal(Tree(A), Tree(B));
         Assert.Equal(["isto.txt", "klijent", "klijent/logo.txt", "prazna", "s-a.txt", "s-b.txt"], Tree(A));
 
+        const UnixFileMode execute = UnixFileMode.UserExecute;
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(Path.Combine(B, "s-b.txt"), File.GetUnixFileMode(Path.Combine(B, "s-b.txt")) | execute);
         Write(A, "s-b.txt", "promijenio A");
         await ArrivesAsync(B, "s-b.txt", "promijenio A");
+        if (!OperatingSystem.IsWindows()) Assert.True(File.GetUnixFileMode(Path.Combine(B, "s-b.txt")).HasFlag(execute)); // izmjena s drugog računala ne oduzima dozvolu za pokretanje
         Write(B, "s-a.txt", "promijenio B");
         await ArrivesAsync(A, "s-a.txt", "promijenio B");
         Assert.Equal(["s-b.txt"], InTrash(B)); // stara verzija je sačuvana

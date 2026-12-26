@@ -512,6 +512,7 @@ internal sealed class SyncSession : IDisposable
             }, ct);
             if (hash != item.Hash) return ErrorCodes.BadChecksum;
             IncomingFile.SetModified(part, item.ModifiedUtc);
+            IncomingFile.RestoreExecutable(part, item.Path, _tree.PathOf(item.Path));
 
             try
             {

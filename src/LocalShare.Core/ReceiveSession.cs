@@ -91,6 +91,7 @@ internal sealed class ReceiveSession
                     return ErrorCodes.BadChecksum;
                 }
                 IncomingFile.SetModified(part, entry.ModifiedUtc);
+                IncomingFile.RestoreExecutable(part, entry.Path);
                 var final = MoveIntoPlace(part, _paths[index]);
                 if (_singleRoot && _paths[index].Length == 1) Transfer.SavedPath = final;
                 _received[index] = true;

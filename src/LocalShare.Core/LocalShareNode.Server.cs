@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LocalShare.Core;
 
@@ -14,6 +15,12 @@ public sealed partial class LocalShareNode
 {
     private const string PeerIdKey = "peer";
     private WebApplication? _app;
+    private sealed class NoLifetime : IHostLifetime
+    {
+        public Task WaitForStartAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task StopAsync(CancellationToken ct) => Task.CompletedTask;
+    }
+
 
     private async Task StartServerAsync()
     {
@@ -32,6 +39,8 @@ public sealed partial class LocalShareNode
         // Prazan builder: ne čita appsettings.json ni varijable okoline, pa nitko izvana ne mijenja što slušamo.
         var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
         builder.Services.AddRoutingCore();
+        // Bez ovoga poslužitelj na Macu presretne nalog za gašenje (SIGTERM): ugasi samo sebe, a program ostane otvoren bez mreže.
+        builder.Services.AddSingleton<IHostLifetime, NoLifetime>();
         builder.WebHost.UseKestrelCore().UseKestrelHttpsConfiguration().ConfigureKestrel(k =>
         {
             k.AddServerHeader = false;

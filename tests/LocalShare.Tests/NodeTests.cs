@@ -249,11 +249,33 @@ public sealed class NodeTests : IAsyncLifetime
         _b.OfferReceived += o => o.Accept();
         var locked = MakeFile("zaključana.bin", 10);
         var ok = MakeFile("dobra.bin", 10);
-        using var hold = new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        using var hold = new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, OperatingSystem.IsWindows() ? FileShare.ReadWrite : FileShare.None);
         var t = await DoneAsync(_a.Send(_b.Id, [locked, ok]));
         Assert.Equal(TransferState.Completed, t.State);
         Assert.Contains("drugi program", Assert.Single(t.Problems));
         SameContent(ok, Path.Combine(Inbox, "dobra.bin"));
+    }
+
+    [Fact]
+    public async Task MacAplikacijaNakonSlanjaSmijeSePokrenuti()
+    {
+        await PairAsync();
+        _b.OfferReceived += o => o.Accept();
+        byte[] machO = [0xCF, 0xFA, 0xED, 0xFE, 1, 2, 3];
+        foreach (var (file, content) in new[] { ("MacOS/Proba", machO), ("MacOS/pomoć", "#!/bin/sh"u8.ToArray()), ("Info.plist", "<plist/>"u8.ToArray()), ("Resources/prazno", []) })
+            File.WriteAllBytes(MakeFile("Proba.app/Contents/" + file, 0), content);
+        var loose = MakeFile("program", 0);
+        File.WriteAllBytes(loose, machO);
+
+        var t = await DoneAsync(_a.Send(_b.Id, [Path.Combine(_dir, "izvor", "Proba.app"), loose]));
+        Assert.Equal(TransferState.Completed, t.State);
+        if (OperatingSystem.IsWindows()) return; // dozvole postoje samo na Macu
+        bool Runs(string file) => File.GetUnixFileMode(Path.Combine(Inbox, file)).HasFlag(UnixFileMode.UserExecute);
+        Assert.True(Runs("Proba.app/Contents/MacOS/Proba"));
+        Assert.True(Runs("Proba.app/Contents/MacOS/pomoć"));
+        Assert.False(Runs("Proba.app/Contents/Info.plist"));
+        Assert.False(Runs("Proba.app/Contents/Resources/prazno"));
+        Assert.False(Runs("program"));
     }
 
     [Fact]

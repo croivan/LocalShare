@@ -1,0 +1,50 @@
+# Slaže Mac verziju na Windowsu, kao i za pravo izdanje, i isprobava je na pravom macOS-u.
+name: Mac
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  slozi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - shell: pwsh
+        run: |
+          .\objavi-mac.ps1 -Izdanje $env:RUNNER_TEMP\izdanje
+          .\objavi-mac.ps1 -Izdanje $env:RUNNER_TEMP\novije -Verzija 99.0.0
+      - uses: actions/upload-artifact@v4
+        with: { name: izdanje, path: "${{ runner.temp }}/izdanje", compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: novije, path: "${{ runner.temp }}/novije", compression-level: 0 }
+  isprobaj:
+    needs: slozi
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64 }
+          - { os: macos-26, arch: arm64 }
+          - { os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: arhive }
+      - run: bash mac/isprobaj.sh "arhive/izdanje/LocalShare-mac-${{ matrix.arch }}.tar.gz" "arhive/novije/LocalShare-mac-${{ matrix.arch }}.tar.gz" "$RUNNER_TEMP/slike"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "slike-${{ matrix.os }}", path: "${{ runner.temp }}/slike" }
+  testovi:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/LocalShare.Tests

@@ -19,10 +19,14 @@
     <ProjectReference Include="..\LocalShare.Core\LocalShare.Core.csproj" />
     <InternalsVisibleTo Include="LocalShare.Tests" />
   </ItemGroup>
-  <!-- Prije nego što SDK složi i potpiše pokretač za Mac. -->
-  <Target Name="LocalShareMacUuid" BeforeTargets="_CreateAppHost" Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
-    <PropertyGroup><LocalShareHost>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'uuid', 'apphost'))</LocalShareHost></PropertyGroup>
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\..\mac\uuid.ps1&quot; -Source &quot;$(AppHostSourcePath)&quot; -Target &quot;$(LocalShareHost)&quot; -Rid $(RuntimeIdentifier)" />
-    <PropertyGroup><AppHostSourcePath>$(LocalShareHost)</AppHostSourcePath></PropertyGroup>
+  <!-- Prije nego što SDK složi i potpiše pokretač za Mac. Samostalna datoteka za objavu ima svoj pokretač. -->
+  <Target Name="LocalShareMacUuid" BeforeTargets="_CreateAppHost;_CreateSingleFileHost" Condition="$(RuntimeIdentifier.StartsWith('osx-'))">
+    <PropertyGroup><LocalShareHost>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'uuid'))</LocalShareHost></PropertyGroup>
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\..\mac\uuid.ps1&quot; -Source &quot;$(AppHostSourcePath)&quot; -Target &quot;$(LocalShareHost)/apphost&quot; -Rid $(RuntimeIdentifier)" />
+    <Exec Condition="'$(PublishSingleFile)' == 'true'" Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\..\mac\uuid.ps1&quot; -Source &quot;$(SingleFileHostSourcePath)&quot; -Target &quot;$(LocalShareHost)/singlefilehost&quot; -Rid $(RuntimeIdentifier)" />
+    <PropertyGroup>
+      <AppHostSourcePath>$(LocalShareHost)/apphost</AppHostSourcePath>
+      <SingleFileHostSourcePath Condition="'$(PublishSingleFile)' == 'true'">$(LocalShareHost)/singlefilehost</SingleFileHostSourcePath>
+    </PropertyGroup>
   </Target>
 </Project>

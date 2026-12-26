@@ -25,8 +25,8 @@ Za Intel:
 curl -fL https://github.com/croivan/LocalShare/releases/latest/download/LocalShare-mac-x64.tar.gz | tar -xz -C /Applications && open /Applications/LocalShare.app
 ```
 
-Naredba preuzme aplikaciju, stavi je u Aplikacije i otvori. Nemoj je preuzimati preglednikom: nema Appleov potpis, pa bi je macOS odbio otvoriti.
-Ako se ipak ne otvori, pokreni `codesign --force --deep -s - /Applications/LocalShare.app` i otvori je ponovno. Kad Mac pita za lokalnu mrežu, dopusti.
+Naredba preuzme aplikaciju, stavi je u Aplikacije i otvori. Možeš i dvaput kliknuti arhivu, povući LocalShare u Aplikacije i otvoriti ga ondje,
+ali ako je preuzmeš preglednikom, macOS je neće odmah pustiti jer nema plaćeni Appleov potpis: *Postavke sustava* → *Privatnost i sigurnost* → *Svejedno otvori*. Kad Mac pita za lokalnu mrežu, dopusti.
 Kasnije se to mijenja u Postavke sustava → Privatnost i sigurnost → Lokalna mreža.
 
 ### Prvo slanje

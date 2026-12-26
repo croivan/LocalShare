@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 namespace LocalShare.Core;
@@ -60,6 +61,33 @@ internal static class IncomingFile
     {
         try { if (utc.Year is > 1980 and < 2100) File.SetLastWriteTimeUtc(file, DateTime.SpecifyKind(utc, DateTimeKind.Utc)); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { }
+    }
+
+    /// <summary>
+    /// Na Macu vraća dozvolu za pokretanje, koju Windows ne poznaje pa se kroz njega izgubi: programima unutar aplikacija (.app)
+    /// i datotekama koje su je na ovom računalu već imale. Bez nje macOS javi samo da se aplikacija ne može otvoriti.
+    /// </summary>
+    public static void RestoreExecutable(string part, string path, string? replaced = null)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        const UnixFileMode execute = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+        try
+        {
+            var had = File.Exists(replaced) ? File.GetUnixFileMode(replaced) & execute : 0;
+            if (had == 0 && path.Contains(".app/Contents/", StringComparison.OrdinalIgnoreCase) && IsProgram(part)) had = execute;
+            if (had != 0) File.SetUnixFileMode(part, File.GetUnixFileMode(part) | had);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Mach-O (obični i za više procesora) ili skripta.</summary>
+    internal static bool IsProgram(string file)
+    {
+        Span<byte> start = stackalloc byte[4];
+        using var stream = File.OpenRead(file);
+        if (stream.ReadAtLeast(start, 4, throwOnEndOfStream: false) < 4) return false;
+        return start is [(byte)'#', (byte)'!', ..]
+            || BinaryPrimitives.ReadUInt32BigEndian(start) is 0xCFFAEDFE or 0xCEFAEDFE or 0xCAFEBABE or 0xCAFEBABF;
     }
 
     public static void TryDelete(string file)

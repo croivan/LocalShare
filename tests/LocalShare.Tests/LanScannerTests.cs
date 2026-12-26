@@ -26,10 +26,10 @@ public class LanScannerTests
     [Fact]
     public async Task NalaziSamoOtvorene()
     {
-        using var listener = new TcpListener(IPAddress.Parse("127.0.0.2"), 0);
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var found = await LanScanner.FindOpenAsync([IPAddress.Parse("127.0.0.2"), IPAddress.Parse("127.0.0.3")], port, default);
-        Assert.Equal("127.0.0.2", Assert.Single(found).ToString());
+        var found = await LanScanner.FindOpenAsync([IPAddress.Loopback, IPAddress.Parse("127.0.0.3")], port, default);
+        Assert.Equal("127.0.0.1", Assert.Single(found).ToString());
     }
 }
