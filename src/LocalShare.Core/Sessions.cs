@@ -100,6 +100,8 @@ public sealed class Transfer
 
     public bool IsActive => State is TransferState.Preparing or TransferState.Waiting or TransferState.Running;
     internal CancellationToken Token => _cancel.Token;
+    /// <summary>Jednom, kad je stanje konačno.</summary>
+    internal Action<Transfer>? Finished { get; set; }
     internal long IdleMs => Environment.TickCount64 - Interlocked.Read(ref _lastActivity);
 
     public void Cancel()
@@ -137,8 +139,9 @@ public sealed class Transfer
             if (!IsActive) return false;
             Error = error;
             State = state;
-            return true;
         }
+        Finished?.Invoke(this);
+        return true;
     }
 
     internal void Fail(string error)

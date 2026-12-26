@@ -128,6 +128,12 @@ public partial class MainWindow : Window, IShell
         catch (System.ComponentModel.Win32Exception e) { Program.Log(e); }
     }
 
+    public void OpenWeb(string address)
+    {
+        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        catch (System.ComponentModel.Win32Exception e) { Program.Log(e); }
+    }
+
     public void DemandAttention()
     {
         if (_closing) return;

@@ -2,9 +2,21 @@
         xmlns:vm="using:LocalShare.App.ViewModels" xmlns:v="using:LocalShare.App.Views"
         x:Class="LocalShare.App.Views.MainWindow" x:DataType="vm:MainViewModel"
         Title="LocalShare" Icon="avares://LocalShare/Assets/localshare.ico"
-        Width="1000" Height="680" MinWidth="860" MinHeight="520"
+        Width="1140" Height="740" MinWidth="920" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}">
+
+  <Window.Resources>
+    <DataTemplate x:Key="Searching" DataType="vm:MainViewModel">
+      <StackPanel Spacing="10" MaxWidth="360" Margin="20">
+        <Border Classes="badge on" Width="60" Height="60" CornerRadius="16" HorizontalAlignment="Center"><v:Icon Kind="Computer" Width="32" Height="32" /></Border>
+        <TextBlock Classes="h2" Text="Tražim računala u mreži…" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="160" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding SearchHint}" />
+        <Button Content="Dodaj po IP adresi" HorizontalAlignment="Center" Margin="0,6,0,0" Command="{Binding OpenManualCommand}" IsVisible="{Binding IsOverview}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
 
   <Window.DataTemplates>
     <DataTemplate DataType="vm:PairingViewModel">
@@ -187,184 +199,260 @@
         </StackPanel>
       </Border>
     </DataTemplate>
+
+    <DataTemplate DataType="vm:ChooseDeviceViewModel">
+      <Border Classes="card dialog">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="h1" Text="Kome šalješ?" />
+          <ItemsControl ItemsSource="{Binding Devices}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:DeviceViewModel">
+                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="14,12" CommandParameter="{Binding}"
+                        Command="{Binding $parent[ItemsControl].((vm:ChooseDeviceViewModel)DataContext).ChooseCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="12"><v:Icon Kind="Computer" Width="20" Height="20" Foreground="{DynamicResource Accent}" /><TextBlock Text="{Binding Name}" FontWeight="SemiBold" /></StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="Odustani" Command="{Binding CloseCommand}" IsCancel="True" HorizontalAlignment="Right" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:HelpViewModel">
+      <Border Classes="card dialog">
+        <StackPanel Spacing="16">
+          <TextBlock Classes="h1" Text="Pomoć" />
+          <StackPanel Spacing="3">
+            <TextBlock FontWeight="SemiBold" Text="Kako poslati datoteke?" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Povuci ih bilo gdje u prozor ili klikni „Pošalji datoteke”. LocalShare mora biti otvoren na oba računala." />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock FontWeight="SemiBold" Text="Drugo računalo se ne vidi?" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Oba moraju biti na istoj mreži, ne na gostujućem Wi-Fiju. Ako su na istoj, otvori Računala i klikni „Dodaj po IP adresi”." />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock FontWeight="SemiBold" Text="Gdje je obrisana datoteka iz sinkronizirane mape?" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Na računalu koje je primilo brisanje čuva se 30 dana. Otvori Sinkronizacija, zatim ⋯ i „Obrisano i zamijenjeno”." />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+            <Button Content="Upute na internetu" Command="{Binding OpenGuideCommand}" />
+            <Button Classes="primary" Content="U redu" Command="{Binding CloseCommand}" IsCancel="True" IsDefault="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
   </Window.DataTemplates>
 
   <Panel>
-    <Grid RowDefinitions="Auto,Auto,*" Margin="24,20" IsEnabled="{Binding !HasOverlay}">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button Command="{Binding OpenReceiveFolderCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8"><v:Icon Kind="Folder" Width="17" Height="17" /><TextBlock Text="Primljene datoteke" /></StackPanel>
-          </Button>
-          <Button Command="{Binding OpenSettingsCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8"><v:Icon Kind="Settings" Width="17" Height="17" /><TextBlock Text="Postavke" /></StackPanel>
-          </Button>
-        </StackPanel>
-        <StackPanel Spacing="2">
-          <TextBlock Classes="h1" Text="{Binding DeviceName}" TextTrimming="CharacterEllipsis" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <TextBlock Classes="muted" Text="Ovo računalo  ·" />
-            <SelectableTextBlock Text="{Binding AddressText}" Foreground="{DynamicResource Muted}" FontSize="13" />
-          </StackPanel>
-        </StackPanel>
-      </DockPanel>
+    <Grid ColumnDefinitions="224,*" IsEnabled="{Binding !HasOverlay}">
+      <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12,18,12,14">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="8,0,4,22">
+            <Border DockPanel.Dock="Left" Background="{DynamicResource Bright}" CornerRadius="10" Width="38" Height="38" Margin="0,0,11,0">
+              <v:Icon Kind="Logo" Width="23" Height="23" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock FontWeight="SemiBold" Text="{Binding DeviceName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DeviceName}" />
+              <SelectableTextBlock Text="{Binding AddressText}" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" ToolTip.Tip="Adresa ovog računala" />
+            </StackPanel>
+          </DockPanel>
 
-      <StackPanel Grid.Row="1" Spacing="10" Margin="0,16,0,0">
-        <Border Background="{DynamicResource AccentSoft}" CornerRadius="10" Padding="16,12" IsVisible="{Binding HasUpdate}">
-          <StackPanel Spacing="10">
-            <DockPanel>
-              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="16,0,0,0" IsVisible="{Binding !UpdateBusy}">
-                <Button Classes="quiet" Content="Kasnije" Command="{Binding PostponeUpdateCommand}" />
-                <Button Classes="primary" Content="Ažuriraj" Command="{Binding InstallUpdateCommand}" />
+          <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <StackPanel Spacing="2">
+              <Button Classes="quiet nav" Command="{Binding OpenReceiveFolderCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Folder" Width="18" Height="18" /><TextBlock Text="Primljene datoteke" /></StackPanel>
+              </Button>
+              <Button Classes="quiet nav" Command="{Binding OpenSettingsCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Settings" Width="18" Height="18" /><TextBlock Text="Postavke" /></StackPanel>
+              </Button>
+              <Button Classes="quiet nav" Command="{Binding OpenHelpCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Help" Width="18" Height="18" /><TextBlock Text="Pomoć" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="2">
+            <Button Classes="quiet nav" Classes.on="{Binding IsOverview}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Overview}">
+              <StackPanel Orientation="Horizontal" Spacing="11">
+                <v:Icon Kind="Overview" Width="18" Height="18" /><TextBlock Text="Pregled" />
+                <Border Background="{DynamicResource Accent}" CornerRadius="9" MinWidth="18" Padding="5,1" IsVisible="{Binding HasAttention}" ToolTip.Tip="Treba tvoju pažnju">
+                  <TextBlock Text="{Binding AttentionCount}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" />
+                </Border>
               </StackPanel>
-              <StackPanel Spacing="2">
-                <TextBlock FontWeight="SemiBold" Text="{Binding UpdateHeading}" TextWrapping="Wrap" />
-                <TextBlock FontSize="13" Text="{Binding UpdateStatus}" TextWrapping="Wrap" />
-              </StackPanel>
-            </DockPanel>
-            <ProgressBar Value="{Binding UpdatePercent}" IsVisible="{Binding UpdateBusy}" />
+            </Button>
+            <Button Classes="quiet nav" Classes.on="{Binding IsDevices}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Devices}">
+              <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Computer" Width="18" Height="18" /><TextBlock Text="Računala" /></StackPanel>
+            </Button>
+            <Button Classes="quiet nav" Classes.on="{Binding IsTransfers}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Transfers}">
+              <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Transfers" Width="18" Height="18" /><TextBlock Text="Prijenosi" /></StackPanel>
+            </Button>
+            <Button Classes="quiet nav" Classes.on="{Binding IsSyncs}" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Syncs}">
+              <StackPanel Orientation="Horizontal" Spacing="11"><v:Icon Kind="Sync" Width="18" Height="18" /><TextBlock Text="Sinkronizacija" /></StackPanel>
+            </Button>
           </StackPanel>
-        </Border>
-        <Border Background="{DynamicResource WarnSoft}" CornerRadius="10" Padding="16,12" IsVisible="{Binding FirewallNeedsAction}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="primary" Content="Dopusti" VerticalAlignment="Center" Margin="16,0,0,0"
-                    Command="{Binding AllowFirewallCommand}" IsEnabled="{Binding !FirewallBusy}" />
-            <StackPanel Spacing="2">
-              <TextBlock Foreground="{DynamicResource WarnInk}" FontWeight="SemiBold" TextWrapping="Wrap" Text="Vatrozid sprječava druga računala da šalju na ovo" />
-              <TextBlock Foreground="{DynamicResource WarnInk}" FontSize="13" TextWrapping="Wrap"
-                         Text="Klikni „Dopusti” i potvrdi pitanje sustava Windows. Dopuštenje vrijedi samo za LocalShare i samo za računala u tvojoj mreži." />
-            </StackPanel>
-          </DockPanel>
-        </Border>
-        <Border Background="{DynamicResource WarnSoft}" CornerRadius="10" Padding="16,12" IsVisible="{Binding LocalNetworkBlocked}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="primary" Content="Otvori postavke" VerticalAlignment="Center" Margin="16,0,0,0" Command="{Binding OpenMacPrivacyCommand}" />
-            <StackPanel Spacing="2">
-              <TextBlock Foreground="{DynamicResource WarnInk}" FontWeight="SemiBold" TextWrapping="Wrap" Text="macOS ne dopušta LocalShareu pristup lokalnoj mreži" />
-              <TextBlock Foreground="{DynamicResource WarnInk}" FontSize="13" TextWrapping="Wrap"
-                         Text="U postavkama pod Privatnost i sigurnost → Lokalna mreža uključi LocalShare. Ako je već uključen, isključi ga i ponovno uključi, pa ponovno pokreni LocalShare." />
-            </StackPanel>
-          </DockPanel>
-        </Border>
-        <Border Classes="card" Padding="16,10" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="28,24,28,24">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
+            <Button Content="Dodaj po IP adresi" Command="{Binding OpenManualCommand}" IsVisible="{Binding IsDevices}" />
+            <Button Classes="primary" Command="{Binding OpenSyncSetupCommand}" IsVisible="{Binding IsSyncs}" IsEnabled="{Binding CanSync}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><v:Icon Kind="Add" Width="16" Height="16" /><TextBlock Text="Nova sinkronizacija" /></StackPanel>
+            </Button>
+            <Button Content="Pošalji mapu" Command="{Binding SendFolderCommand}" IsVisible="{Binding !IsSyncs}" />
+            <Button Classes="primary" Command="{Binding SendFilesCommand}" IsVisible="{Binding !IsSyncs}">
+              <StackPanel Orientation="Horizontal" Spacing="7"><v:Icon Kind="Send" Width="16" Height="16" /><TextBlock Text="Pošalji datoteke" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock FontSize="26" FontWeight="Bold" Text="{Binding PageTitle}" />
+            <TextBlock Classes="muted" Text="{Binding PageHint}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Classes="card" Padding="16,8,8,8" Margin="0,16,0,0" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Classes="quiet" Content="U redu" Command="{Binding DismissNoticeCommand}" Margin="12,0,0,0" />
             <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
-      </StackPanel>
 
-      <Grid Grid.Row="2" ColumnDefinitions="*,20,320" Margin="0,22,0,0">
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Button DockPanel.Dock="Right" Classes="quiet" Content="Dodaj po IP adresi" Command="{Binding OpenManualCommand}" />
-            <TextBlock Classes="h2" Text="Računala" VerticalAlignment="Center" />
-          </DockPanel>
-          <Panel>
-            <ScrollViewer IsVisible="{Binding HasDevices}">
-              <StackPanel>
-                <ItemsControl ItemsSource="{Binding Devices}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:DeviceGrid Columns="{Binding DeviceColumns}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate><DataTemplate><v:DeviceTile /></DataTemplate></ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <StackPanel IsVisible="{Binding CanSync}" Margin="0,8,14,0">
-                  <DockPanel Margin="0,0,0,10">
-                    <Button DockPanel.Dock="Right" Command="{Binding OpenSyncSetupCommand}">
-                      <StackPanel Orientation="Horizontal" Spacing="7"><v:Icon Kind="Add" Width="16" Height="16" /><TextBlock Text="Nova sinkronizacija" /></StackPanel>
-                    </Button>
-                    <TextBlock Classes="h2" Text="Sinkronizirane mape" VerticalAlignment="Center" />
-                  </DockPanel>
-                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasSyncs}"
-                             Text="Odaberi mapu i sve što u nju staviš samo će se prenijeti na drugo računalo." />
-                  <ItemsControl ItemsSource="{Binding Syncs}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate>
-                        <Border Classes="card" Padding="16,12" Margin="0,0,0,10">
-                          <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
-                              <Button Content="Otvori" Command="{Binding OpenCommand}" />
-                              <Button Classes="quiet" Content="⋯" Padding="9,7" AutomationProperties.Name="Mogućnosti sinkronizacije" ToolTip.Tip="Mogućnosti">
-                                <Button.Flyout>
-                                  <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                    <MenuItem Header="{Binding PauseText}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding !IsEnded}" />
-                                    <MenuItem Header="Obrisano i zamijenjeno" Command="{Binding OpenTrashCommand}" />
-                                    <MenuItem Header="Ukloni sinkronizaciju (datoteke ostaju)" Command="{Binding RemoveCommand}" />
-                                  </MenuFlyout>
-                                </Button.Flyout>
-                              </Button>
-                            </StackPanel>
-                            <Border DockPanel.Dock="Left" Classes="badge on" Width="36" Height="36" Margin="0,1,12,0" VerticalAlignment="Top">
-                              <v:Icon Kind="Sync" Width="19" Height="19" />
-                            </Border>
-                            <StackPanel Spacing="3">
-                              <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
-                              <TextBlock Classes="muted" Text="{Binding Route}" TextTrimming="CharacterEllipsis" />
-                              <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding !HasProgress}" IsVisible="{Binding IsSyncing}" Margin="0,5" />
-                              <TextBlock FontSize="13" Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding !IsError}" />
-                              <TextBlock Classes="error" FontSize="13" Text="{Binding Status}" IsVisible="{Binding IsError}" />
-                              <TextBlock Classes="muted" Text="{Binding Details}" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                              <Border Background="{DynamicResource WarnSoft}" CornerRadius="8" Padding="12,8" Margin="0,6,0,0" IsVisible="{Binding Notices, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <StackPanel Spacing="6">
-                                  <TextBlock Foreground="{DynamicResource WarnInk}" FontSize="13" Text="{Binding Notices}" TextWrapping="Wrap" />
-                                  <Button Content="U redu" Command="{Binding DismissNoticesCommand}" />
-                                </StackPanel>
-                              </Border>
-                            </StackPanel>
-                          </DockPanel>
-                        </Border>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-              </StackPanel>
-            </ScrollViewer>
-            <StackPanel IsVisible="{Binding !HasDevices}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="360" Margin="0,0,0,40">
-              <Border Classes="badge on" Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center"><v:Icon Kind="Computer" Width="34" Height="34" /></Border>
-              <TextBlock Classes="h2" Text="Tražim računala u mreži…" HorizontalAlignment="Center" />
-              <ProgressBar IsIndeterminate="True" Width="160" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
-                         Text="{Binding SearchHint}" />
-            </StackPanel>
-          </Panel>
-        </DockPanel>
+        <Panel Grid.Row="2" Margin="0,20,0,0">
+          <!-- Pregled -->
+          <Grid RowDefinitions="Auto,16,*" ColumnDefinitions="*,16,272" IsVisible="{Binding IsOverview}">
+            <Grid Grid.ColumnSpan="3" ColumnDefinitions="*,14,*,14,*,14,*">
+              <Button Classes="stat" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Devices}">
+                <StackPanel Spacing="6"><TextBlock Classes="muted" Text="Na mreži" /><TextBlock Classes="value" Text="{Binding DevicesSummary}" /></StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="stat" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Syncs}">
+                <StackPanel Spacing="6"><TextBlock Classes="muted" Text="Sinkronizacija mapa" /><TextBlock Classes="value" Text="{Binding SyncSummary}" /></StackPanel>
+              </Button>
+              <Button Grid.Column="4" Classes="stat" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Page.Transfers}">
+                <StackPanel Spacing="6"><TextBlock Classes="muted" Text="Zadnji prijenos" /><TextBlock Classes="value" Text="{Binding LastTransferSummary}" /></StackPanel>
+              </Button>
+              <Button Grid.Column="6" Classes="stat" Command="{Binding OpenSettingsCommand}">
+                <StackPanel Spacing="6"><TextBlock Classes="muted" Text="Verzija" /><TextBlock Classes="value" Text="{Binding VersionSummary}" /></StackPanel>
+              </Button>
+            </Grid>
 
-        <DockPanel Grid.Column="2">
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Button DockPanel.Dock="Right" Classes="quiet" Content="Očisti" Command="{Binding ClearTransfersCommand}" IsVisible="{Binding HasTransfers}" />
-            <TextBlock Classes="h2" Text="Prijenosi" VerticalAlignment="Center" Margin="0,7" />
-          </DockPanel>
-          <Panel>
-            <Border Classes="card" Padding="20,26" VerticalAlignment="Top" IsVisible="{Binding !HasTransfers}">
-              <TextBlock Classes="muted" Text="Ovdje ćeš vidjeti što se šalje i prima." TextWrapping="Wrap" TextAlignment="Center" />
+            <v:ActivityList Grid.Row="2" Heading="Aktivnost" DataContext="{Binding Recent}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsNew, Converter={x:Static BoolConverters.Not}}" />
+            <Border Grid.Row="2" Classes="card" IsVisible="{Binding IsNew}">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Searching}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <ScrollViewer IsVisible="{Binding HasTransfers}">
-              <ItemsControl ItemsSource="{Binding Transfers}">
+
+            <Border Grid.Row="2" Grid.Column="2" Classes="card" VerticalAlignment="Top">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Classes="h2" Text="Treba tvoju pažnju" Margin="18,20,18,12" />
+                <ScrollViewer>
+                  <StackPanel Margin="14,0,14,14" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="4,0,4,6" IsVisible="{Binding !HasAttention}">
+                      <v:Icon Kind="Done" Width="18" Height="18" Foreground="{DynamicResource Accent}" />
+                      <TextBlock Classes="muted" Text="Ništa, sve je u redu." VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="todo" IsVisible="{Binding HasUpdate}">
+                      <StackPanel Spacing="4">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding UpdateHeading}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding UpdateStatus}" TextWrapping="Wrap" />
+                        <ProgressBar Value="{Binding UpdatePercent}" IsVisible="{Binding UpdateBusy}" Margin="0,8,0,2" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,8,0,0" IsVisible="{Binding !UpdateBusy}">
+                          <Button Classes="primary" Content="Ažuriraj" Command="{Binding InstallUpdateCommand}" />
+                          <Button Classes="quiet" Content="Kasnije" Command="{Binding PostponeUpdateCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Attention}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:AttentionItem">
+                          <Border Classes="todo">
+                            <StackPanel Spacing="4">
+                              <DockPanel>
+                                <v:Icon DockPanel.Dock="Left" Kind="{Binding Icon}" Width="17" Height="17" Margin="0,2,9,0" VerticalAlignment="Top" Foreground="{DynamicResource Accent}" />
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Heading}" TextWrapping="Wrap" />
+                              </DockPanel>
+                              <TextBlock Classes="muted" Text="{Binding Text}" TextWrapping="Wrap" />
+                              <Button Classes="primary" Content="{Binding ActionText}" Command="{Binding Action}" Margin="0,8,0,0" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Grid>
+
+          <!-- Računala -->
+          <Panel IsVisible="{Binding IsDevices}">
+            <ScrollViewer IsVisible="{Binding HasDevices}" Margin="0,0,-14,0">
+              <ItemsControl ItemsSource="{Binding Devices}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><v:DeviceGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><v:DeviceTile /></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Searching}" IsVisible="{Binding !HasDevices}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Panel>
+
+          <!-- Prijenosi -->
+          <v:ActivityList Heading="Povijest" DataContext="{Binding TransferList}" IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsTransfers}" />
+
+          <!-- Sinkronizacija -->
+          <ScrollViewer IsVisible="{Binding IsSyncs}">
+            <StackPanel>
+              <Border Classes="card" Padding="20" IsVisible="{Binding !HasSyncs}">
+                <StackPanel Spacing="4">
+                  <TextBlock FontWeight="SemiBold" Text="Još nema sinkroniziranih mapa" />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding CanSync}" Text="Klikni „Nova sinkronizacija”, odaberi mapu i na drugom računalu potvrdi." />
+                  <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !CanSync}" Text="Prvo upari računalo s kojim želiš dijeliti mapu." />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Syncs}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Classes="card" Padding="14,12" Margin="0,0,0,10">
+                    <Border Classes="card" Padding="16,12" Margin="0,0,0,10">
                       <DockPanel>
-                        <Border DockPanel.Dock="Left" Classes="badge on" Classes.bad="{Binding IsFailed}" Width="32" Height="32" Margin="0,1,12,0" VerticalAlignment="Top">
-                          <v:Icon Kind="{Binding Icon}" Width="17" Height="17" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top" Margin="12,0,0,0">
+                          <Button Content="Otvori" Command="{Binding OpenCommand}" />
+                          <Button Classes="quiet" Content="⋯" Padding="9,7" AutomationProperties.Name="Mogućnosti sinkronizacije" ToolTip.Tip="Mogućnosti">
+                            <Button.Flyout>
+                              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="{Binding PauseText}" Command="{Binding TogglePauseCommand}" IsVisible="{Binding !IsEnded}" />
+                                <MenuItem Header="Obrisano i zamijenjeno" Command="{Binding OpenTrashCommand}" />
+                                <MenuItem Header="Ukloni sinkronizaciju (datoteke ostaju)" Command="{Binding RemoveCommand}" />
+                              </MenuFlyout>
+                            </Button.Flyout>
+                          </Button>
+                        </StackPanel>
+                        <Border DockPanel.Dock="Left" Classes="badge on" Width="36" Height="36" Margin="0,1,12,0" VerticalAlignment="Top">
+                          <v:Icon Kind="Sync" Width="19" Height="19" />
                         </Border>
-                        <Button DockPanel.Dock="Right" Classes="quiet" Padding="7" VerticalAlignment="Top" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}"
-                                AutomationProperties.Name="Prekini" ToolTip.Tip="Prekini"><v:Icon Kind="Failed" Width="16" Height="16" /></Button>
                         <StackPanel Spacing="3">
-                          <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                          <TextBlock Classes="muted" Text="{Binding Direction}" TextTrimming="CharacterEllipsis" />
-                          <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding IsWaiting}" IsVisible="{Binding IsActive}" Margin="0,6" />
-                          <TextBlock FontSize="13" Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding !IsFailed}" />
-                          <TextBlock Classes="error" FontSize="13" Text="{Binding Status}" IsVisible="{Binding IsFailed}" />
-                          <TextBlock Classes="muted" Text="{Binding Problems}" TextWrapping="Wrap" IsVisible="{Binding Problems, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <Button Content="Pokaži u mapi" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}" Margin="0,6,0,0" Padding="11,5" FontSize="13" />
+                          <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
+                          <TextBlock Classes="muted" Text="{Binding Route}" TextTrimming="CharacterEllipsis" />
+                          <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding !HasProgress}" IsVisible="{Binding IsSyncing}" Margin="0,5" />
+                          <TextBlock FontSize="13" Text="{Binding Status}" TextWrapping="Wrap" IsVisible="{Binding !IsError}" />
+                          <TextBlock Classes="error" FontSize="13" Text="{Binding Status}" IsVisible="{Binding IsError}" />
+                          <TextBlock Classes="muted" Text="{Binding Details}" TextWrapping="Wrap" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          <Border Background="{DynamicResource WarnSoft}" CornerRadius="8" Padding="12,8" Margin="0,6,0,0" IsVisible="{Binding Notices, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel Spacing="6">
+                              <TextBlock Foreground="{DynamicResource WarnInk}" FontSize="13" Text="{Binding Notices}" TextWrapping="Wrap" />
+                              <Button Content="U redu" Command="{Binding DismissNoticesCommand}" />
+                            </StackPanel>
+                          </Border>
                         </StackPanel>
                       </DockPanel>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-            </ScrollViewer>
-          </Panel>
-        </DockPanel>
+
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
       </Grid>
     </Grid>
 

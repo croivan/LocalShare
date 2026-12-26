@@ -96,3 +96,24 @@ public sealed partial class QuitViewModel(MainViewModel main, Action quit) : Obs
     [RelayCommand] private void Quit() => quit();
     [RelayCommand] private void Close() => main.CloseDialog();
 }
+
+/// <summary>Odabrane datoteke, a dostupnih računala je više.</summary>
+public sealed partial class ChooseDeviceViewModel(MainViewModel main, IReadOnlyList<DeviceViewModel> devices, IReadOnlyList<string> paths) : ObservableObject
+{
+    public IReadOnlyList<DeviceViewModel> Devices { get; } = devices;
+
+    [RelayCommand]
+    private Task ChooseAsync(DeviceViewModel device)
+    {
+        main.CloseDialog(this);
+        return main.SendAsync(device, paths);
+    }
+
+    [RelayCommand] private void Close() => main.CloseDialog();
+}
+
+public sealed partial class HelpViewModel(MainViewModel main) : ObservableObject
+{
+    [RelayCommand] private void OpenGuide() => main.Shell.OpenWeb(Updater.Repository + "#readme");
+    [RelayCommand] private void Close() => main.CloseDialog();
+}

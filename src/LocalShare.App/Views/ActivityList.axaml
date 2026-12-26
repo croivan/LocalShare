@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LocalShare.App.ViewModels" xmlns:v="using:LocalShare.App.Views"
+             x:Class="LocalShare.App.Views.ActivityList" x:DataType="vm:ActivityListViewModel" Name="Root">
+  <Border Classes="card">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="20,14,14,10">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+          <Button Classes="quiet" VerticalAlignment="Center" Content="Očisti" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" ToolTip.Tip="Očisti popis. Datoteke ostaju." />
+          <ComboBox Classes="quiet" VerticalAlignment="Center" ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" AutomationProperties.Name="Prikaži" />
+        </StackPanel>
+        <TextBlock Classes="h2" Text="{Binding #Root.Heading}" VerticalAlignment="Center" />
+      </DockPanel>
+      <Panel>
+        <TextBlock Classes="muted" Text="Ovdje ćeš vidjeti što se šalje i prima." TextWrapping="Wrap" Margin="20,4,20,24" IsVisible="{Binding IsEmpty}" />
+        <ScrollViewer IsVisible="{Binding !IsEmpty}">
+          <ItemsControl ItemsSource="{Binding Items}" Margin="20,0,20,10">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ActivityViewModel">
+                <Border Classes="row" Padding="0,12">
+                  <DockPanel>
+                    <Border DockPanel.Dock="Left" Classes="badge on" Classes.bad="{Binding IsFailed}" Width="34" Height="34" Margin="0,1,14,0" VerticalAlignment="Top">
+                      <v:Icon Kind="{Binding Icon}" Width="17" Height="17" />
+                    </Border>
+                    <Button DockPanel.Dock="Right" Classes="quiet" Padding="8" Margin="8,0,0,0" VerticalAlignment="Top" Command="{Binding CancelCommand}" IsVisible="{Binding IsActive}"
+                            AutomationProperties.Name="Prekini" ToolTip.Tip="Prekini"><v:Icon Kind="Failed" Width="16" Height="16" /></Button>
+                    <Button DockPanel.Dock="Right" Classes="quiet" Padding="8" Margin="8,0,0,0" VerticalAlignment="Top" Command="{Binding OpenCommand}" IsVisible="{Binding CanOpen}"
+                            AutomationProperties.Name="Pokaži u mapi" ToolTip.Tip="Pokaži u mapi"><v:Icon Kind="Folder" Width="17" Height="17" /></Button>
+                    <StackPanel Spacing="3">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                      <TextBlock Classes="muted" Text="{Binding Meta}" TextWrapping="Wrap" />
+                      <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding IsWaiting}" IsVisible="{Binding IsActive}" Margin="0,6,0,3" />
+                      <TextBlock FontSize="13" Classes.bad="{Binding IsFailed}" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Classes="muted" Text="{Binding Problems}" TextWrapping="Wrap" IsVisible="{Binding Problems, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

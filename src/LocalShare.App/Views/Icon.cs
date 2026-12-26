@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace LocalShare.App.Views;
 
-public enum IconKind { Computer, Folder, Settings, Drop, Send, Receive, Done, Failed, Sync, Add }
+public enum IconKind { Computer, Folder, Settings, Drop, Send, Receive, Done, Failed, Sync, Add, Overview, Logo, Transfers, Help, Shield }
 
 /// <summary>Ikona od crta u polju 24 × 24. Boju nasljeđuje od teksta.</summary>
 public sealed class Icon : Control
@@ -30,6 +30,11 @@ public sealed class Icon : Control
         [IconKind.Failed] = "M6.5,6.5 L17.5,17.5 M17.5,6.5 L6.5,17.5",
         [IconKind.Sync] = "M4,9 H19 M15,5 L19,9 M20,15 H5 M9,19 L5,15",
         [IconKind.Add] = "M12,5 V19 M5,12 H19",
+        [IconKind.Overview] = "M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z",
+        [IconKind.Logo] = "M3.5,11 L12,3.5 L20.5,11 M5.8,9.5 V20 H18.2 V9.5 M12,10 V16.2 M9.4,13.6 L12,16.2 L14.6,13.6",
+        [IconKind.Transfers] = "M8,19 V5 M4,9 L8,5 L12,9 M16,5 V19 M12,15 L16,19 L20,15",
+        [IconKind.Help] = "M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 M9.3,9.4 A2.8,2.8 0 1 1 12,12.3 V13.6 M12,16.9 V17",
+        [IconKind.Shield] = "M12,3 L20,6 V11.5 C20,16.5 16.5,19.7 12,21 C7.5,19.7 4,16.5 4,11.5 V6 Z M12,8 V12.5 M12,16 V16.1",
     }.ToDictionary(p => p.Key, p => (Geometry)Geometry.Parse(p.Value));
 
     public override void Render(DrawingContext context)

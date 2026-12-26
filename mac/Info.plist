@@ -5,8 +5,8 @@
   <key>CFBundleName</key><string>LocalShare</string>
   <key>CFBundleDisplayName</key><string>LocalShare</string>
   <key>CFBundleIdentifier</key><string>io.github.croivan.localshare</string>
-  <key>CFBundleVersion</key><string>0.4.1</string>
-  <key>CFBundleShortVersionString</key><string>0.4.1</string>
+  <key>CFBundleVersion</key><string>0.5.0</string>
+  <key>CFBundleShortVersionString</key><string>0.5.0</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleExecutable</key><string>LocalShare</string>
   <key>CFBundleIconFile</key><string>localshare</string>

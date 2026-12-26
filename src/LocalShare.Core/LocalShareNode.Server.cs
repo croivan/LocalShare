@@ -287,7 +287,7 @@ public sealed partial class LocalShareNode
         }
         transfer.Advance(TransferState.Running);
         _receiving[session.Id] = session;
-        TransferAdded?.Invoke(transfer);
+        Announce(transfer);
         return Results.Json(new OfferReply(session.Id));
     }
 

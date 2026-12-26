@@ -5,7 +5,7 @@
   <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{DynamicResource Danger}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
 
   <Style Selector="Button">
-    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="14,7" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
@@ -35,7 +35,7 @@
     <Setter Property="Background" Value="{DynamicResource Card}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="CornerRadius" Value="14" />
   </Style>
   <Style Selector="Border.badge">
     <Setter Property="CornerRadius" Value="10" />
@@ -88,4 +88,43 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+
+  <!-- Font na Macu ima niži redak od ikone. -->
+  <Style Selector="Button StackPanel[Orientation=Horizontal] > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+
+  <!-- Izbornik lijevo. -->
+  <Style Selector="Button.nav">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+  </Style>
+  <Style Selector="Button.nav.on">
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.nav.on v|Icon"><Setter Property="Foreground" Value="{DynamicResource Accent}" /></Style>
+
+  <!-- Brojke na vrhu pregleda. -->
+  <Style Selector="Button.stat">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="16,14" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.value"><Setter Property="FontSize" Value="15" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+
+  <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource Danger}" /></Style>
+  <Style Selector="Border.todo">
+    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="14,12" />
+  </Style>
+  <Style Selector="Border.row">
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="ItemsControl > ContentPresenter:nth-child(1) > Border.row"><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="ComboBox.quiet"><Setter Property="Padding" Value="12,7,0,7" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
 </Styles>

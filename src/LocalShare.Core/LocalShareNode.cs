@@ -50,6 +50,7 @@ public sealed partial class LocalShareNode : IAsyncDisposable
         _options = options;
         Directory.CreateDirectory(options.DataDir);
         Settings = new SettingsStore(options.DataDir, options.DefaultReceiveFolder);
+        Activity = new ActivityLog(options.DataDir);
         var version = options.Version ?? typeof(LocalShareNode).Assembly.GetName().Version!;
         Version = new Version(version.Major, version.Minor, version.Build);
         if (options.Releases is { } releases) _releases = new OnlineReleases(releases);
@@ -61,6 +62,7 @@ public sealed partial class LocalShareNode : IAsyncDisposable
     }
 
     public SettingsStore Settings { get; }
+    public ActivityLog Activity { get; }
     public string Id => _me.Id;
     public int Port { get; private set; }
     public IReadOnlyList<Peer> Peers => _directory.Snapshot();
@@ -76,6 +78,12 @@ public sealed partial class LocalShareNode : IAsyncDisposable
     public event Action<PairingSession>? PairingStarted;
     public event Action<IncomingOffer>? OfferReceived;
     public event Action<Transfer>? TransferAdded;
+
+    private void Announce(Transfer transfer)
+    {
+        transfer.Finished = Activity.Add;
+        TransferAdded?.Invoke(transfer);
+    }
 
     private HelloDto Hello() => new(Settings.DeviceName, Port, Offer: BestPackage?.Version.ToString(3));
 
@@ -332,7 +340,7 @@ public sealed partial class LocalShareNode : IAsyncDisposable
         var name = Settings.Find(peerId)?.Name ?? "Računalo";
         var first = Path.GetFileName(Path.TrimEndingDirectorySeparator(paths[0]));
         var transfer = new Transfer(peerId, name, incoming: false, first.Length > 0 ? first : paths[0]);
-        TransferAdded?.Invoke(transfer);
+        Announce(transfer);
         _ = Task.Run(() => SendAsync(transfer, paths));
         return transfer;
     }

@@ -68,6 +68,7 @@ public sealed class UiTests
         await WaitAsync(() => Model(a).Overlay is null && Model(a).Devices is [{ IsOnline: true }]);
         await WaitAsync(() => Model(b).Devices is [{ IsOnline: true }]); // B je saznao za A bez ikakvog unosa
         Shot(a, "3-neupareno");
+        Assert.Contains(Model(a).Attention, i => i.ActionText == "Upari"); // uz to može stajati i upozorenje o vatrozidu
 
         Click(a, "Upari");
         await WaitAsync(() => Model(a).Overlay is PairingViewModel && Model(b).Overlay is PairingViewModel);
@@ -86,15 +87,17 @@ public sealed class UiTests
         ((OfferViewModel)Model(b).Overlay!).Always = true;
         Click(b, "Prihvati");
         await WaitAsync(() => Model(a).Transfers is [{ IsActive: false }] && Model(b).Transfers is [{ IsActive: false }]);
-        Assert.StartsWith("Gotovo · 1 datoteka", Model(b).Transfers[0].Status);
+        await WaitAsync(() => Model(b).Recent.Items is [HistoryViewModel { CanOpen: true }]);
+        Assert.StartsWith("Od: Ured  ·  1\u00A0datoteka", Model(b).Recent.Items[0].Meta);
+        Assert.StartsWith("Danas u", Model(b).LastTransferSummary);
         Assert.True(File.Exists(Path.Combine(dir, "Dnevni boravak", "primljeno", "fotografija.jpg")));
         Assert.True(nb.Settings.Find(na.Id)!.AutoAccept);
 
         // Velika datoteka stiže bez pitanja; prekid s primateljeve strane.
         var big = Path.Combine(dir, "video.mp4");
         using (var f = File.Create(big)) f.SetLength(3L << 30);
-        await Model(a).Devices[0].DropAsync([big]);
-        await WaitAsync(() => Model(a).Transfers[0].Percent > 1 && Model(a).Transfers[0].Status.Contains("/s"));
+        await Model(a).SendToAnyAsync([big]); // samo jedno računalo, pa se ne pita kome
+        await WaitAsync(() => Model(a).Transfers[0].Percent > 1 && Model(a).Transfers[0].Note?.Contains("/s") == true);
         Shot(a, "6-slanje");
         a.Close();
         Assert.IsType<QuitViewModel>(Model(a).Overlay); // ne gasi se usred prijenosa bez pitanja
@@ -103,11 +106,17 @@ public sealed class UiTests
         Click(b, "Prekini");
         await WaitAsync(() => !Model(a).Transfers[0].IsActive);
         Assert.True(Model(a).Transfers[0].IsFailed);
+        await WaitAsync(() => Model(a).Recent.Items is [{ IsFailed: true }, { IsFailed: false }]);
         Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
         Shot(a, "8-tamno");
         Click(a, "Postavke");
         Shot(a, "9-postavke");
         Model(a).CloseDialog();
+        Click(a, "Pomoć");
+        Shot(a, "9b-pomoc");
+        Click(a, "U redu");
+        Click(a, "Računala");
+        Shot(a, "9c-racunala-tamno");
 
         // Sinkronizacija mape: postavi na A, prihvati na B.
         var folderA = Path.Combine(dir, "Projekti");
@@ -117,6 +126,9 @@ public sealed class UiTests
         File.WriteAllText(Path.Combine(folderA, "ponuda.txt"), "1");
         File.WriteAllText(Path.Combine(folderB, "ponuda.txt"), "drugačija");
         Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+        Shot(a, "9d-racunala");
+        Click(a, "Sinkronizacija");
+        Shot(a, "9e-bez-mapa");
         Click(a, "Nova sinkronizacija");
         var setup = (SyncSetupViewModel)Model(a).Overlay!;
         Click(a, "Postavi");
@@ -132,7 +144,21 @@ public sealed class UiTests
         await WaitAsync(() => Directory.GetFiles(folderA, "ponuda*").Length == 2 && Directory.GetFiles(folderB, "ponuda*").Length == 2);
         await WaitAsync(() => Model(a).Syncs[0].Status.StartsWith("Sve je usklađeno") && Model(b).Syncs[0].Status.StartsWith("Sve je usklađeno"));
         Shot(a, "12-mape-a");
+        var clash = Model(a).Syncs[0].Notices is not null ? a : b; // sukob vidi ono računalo koje je primilo tuđu verziju
+        Click(clash, "Pregled");
+        Shot(clash, "12b-sukob");
+        Click(clash, "Pogledaj");
+        Assert.True(Model(clash).IsSyncs);
         Shot(b, "13-mape-b");
+        Click(a, "Prijenosi");
+        Assert.Equal(2, Model(a).TransferList.Items.Count);
+        Shot(a, "13b-prijenosi");
+        Click(a, "Pregled");
+        Assert.Contains(Model(a).Recent.Items, i => i.Kind == ActivityKind.SyncedOut);
+        Shot(a, "13c-pregled");
+        (a.Width, a.Height) = (a.MinWidth, a.MinHeight);
+        Shot(a, "13d-najmanji");
+        (a.Width, a.Height) = (1140, 740);
 
         // Zatvaranje prozora sada samo sakrije program; sinkronizacija ide dalje.
         a.Close();
@@ -156,6 +182,35 @@ public sealed class UiTests
         Assert.Equal(new Version(9, 1, 0), installed!.Version);
         Click(a, "Kasnije");
         Assert.False(Model(a).HasUpdate);
+
+        // Čišćenje prijenosa ne dira povijest sinkronizacije, a zapis ostaje i nakon ponovnog pokretanja.
+        Click(a, "Prijenosi");
+        Click(a, "Očisti");
+        await WaitAsync(() => Model(a).TransferList.IsEmpty && !Model(a).Recent.IsEmpty);
+        Assert.All(new ActivityLog(Path.Combine(dir, "Ured", "p")).Entries, e => Assert.True(e.IsSync));
+        Assert.NotEmpty(new ActivityLog(Path.Combine(dir, "Dnevni boravak", "p")).Entries);
+
+        // S dva uparena računala gumb na vrhu pita kome.
+        await using var nc = Node("Prijenosnik");
+        var c = new MainWindow(nc);
+        c.Show();
+        await WaitAsync(() => nc.Port > 0);
+        await Model(a).AddManualAsync($"127.0.0.1:{nc.Port}");
+        await WaitAsync(() => Model(a).Devices.Any(d => d is { Name: "Prijenosnik", CanPair: true }));
+        Click(a, "Pregled");
+        Click(a, "Upari");
+        await WaitAsync(() => Model(a).Overlay is PairingViewModel && Model(c).Overlay is PairingViewModel);
+        Click(a, "Da, isti je");
+        Click(c, "Da, isti je");
+        await WaitAsync(() => !Model(a).HasOverlay && Model(a).Devices.Count(d => d.CanSend) == 2);
+        await Model(a).SendToAnyAsync([photo]);
+        Assert.IsType<ChooseDeviceViewModel>(Model(a).Overlay);
+        Shot(a, "15-kome");
+        Click(a, "Prijenosnik");
+        await WaitAsync(() => Model(c).Overlay is OfferViewModel);
+        Assert.False(Model(a).HasOverlay);
+        Click(c, "Prihvati");
+        await WaitAsync(() => Model(a).TransferList.Items is [HistoryViewModel { Entry.PeerName: "Prijenosnik", IsFailed: false }]);
     }
 
     private static MainViewModel Model(Window w) => (MainViewModel)w.DataContext!;

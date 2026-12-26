@@ -13,6 +13,7 @@ public interface IShell
     Task<IReadOnlyList<string>> PickFoldersAsync(string title);
     void Reveal(string path);
     void OpenMacPrivacy();
+    void OpenWeb(string address);
     bool CanUpdate { get; }
     /// <summary>Priprema novu verziju; vraćena radnja gasi program i pokreće zamjenu.</summary>
     Task<Func<Task>> PrepareUpdateAsync(UpdatePackage package);
@@ -44,8 +45,10 @@ public sealed partial class MainViewModel : ObservableObject
         node.TransferAdded += t => Dispatcher.UIThread.Post(() =>
         {
             Transfers.Insert(0, new TransferViewModel(this, t));
-            OnPropertyChanged(nameof(HasTransfers));
+            RefreshActivity();
         });
+        node.Activity.Changed += () => Dispatcher.UIThread.Post(RefreshActivity);
+        RefreshActivity();
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Normal, (_, _) => Tick());
     }
 
@@ -59,9 +62,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool CanSync => _node.Settings.Devices.Count > 0 || HasSyncs;
     public bool RunsInBackground => _node.Settings.RunInBackground;
     public static string BackgroundHint { get; } = "LocalShare će nastaviti raditi i kad zatvoriš prozor: ostaje kao ikona " + (OperatingSystem.IsMacOS() ? "u traci izbornika." : "kod sata.");
-    public int DeviceColumns => Devices.Count > 1 ? 2 : 1;
     public bool HasDevices => Devices.Count > 0;
-    public bool HasTransfers => Transfers.Count > 0;
     public bool HasActiveTransfers => Transfers.Any(t => t.Transfer.IsActive);
 
     [ObservableProperty] public partial string DeviceName { get; private set; }
@@ -70,7 +71,6 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial string? Notice { get; private set; }
     [ObservableProperty] public partial bool FirewallNeedsAction { get; private set; }
     [ObservableProperty] public partial bool LocalNetworkBlocked { get; private set; }
-    [ObservableProperty] public partial bool FirewallBusy { get; private set; }
 
     /// <summary>Otvoreni prozorčić preko sučelja ili null.</summary>
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasOverlay))] public partial object? Overlay { get; private set; }
@@ -106,6 +106,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (UpdateBusy) UpdatePercent = 100 * Volatile.Read(ref _updateProgress);
         if (++_ticks % 20 != 0) return;
         RefreshAddress();
+        foreach (var h in _history) h.RefreshTime();
         LocalNetworkBlocked = _node.LocalNetworkBlocked && !_node.Peers.Any(p => p.Status == PeerStatus.Online); // obrnuta veza radi i bez dopuštenja
         if (FirewallNeedsAction) _ = CheckFirewallAsync();
         if (HasActiveTransfers || _node.IsSyncing) SleepGuard.KeepAwake();
@@ -132,8 +133,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
         RefreshUpdate();
         OnPropertyChanged(nameof(HasDevices));
-        OnPropertyChanged(nameof(DeviceColumns));
         OnPropertyChanged(nameof(CanSync));
+        RefreshSummary();
     }
 
     // ---------- Sinkronizacija ----------
@@ -151,6 +152,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         OnPropertyChanged(nameof(HasSyncs));
         OnPropertyChanged(nameof(CanSync));
+        RefreshSummary();
     }
 
     [RelayCommand]
@@ -243,14 +245,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private void ClearTransfers()
-    {
-        for (var i = Transfers.Count - 1; i >= 0; i--)
-            if (!Transfers[i].Transfer.IsActive) Transfers.RemoveAt(i);
-        OnPropertyChanged(nameof(HasTransfers));
-    }
-
     public void Tell(string message) => Notice = message;
 
     public void AskQuit(Action quit) => ShowDialog(new QuitViewModel(this, quit));
@@ -334,9 +328,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task AllowFirewallAsync()
     {
-        FirewallBusy = true;
         var ok = await WindowsFirewall.RequestAllowAsync(Environment.ProcessPath!);
-        FirewallBusy = false;
         await CheckFirewallAsync();
         if (!ok) Notice = "Vatrozid nije promijenjen. Bez dopuštenja druga računala ne mogu slati na ovo.";
     }

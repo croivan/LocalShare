@@ -15,6 +15,7 @@ public sealed partial class SyncViewModel(MainViewModel main, string id) : Obser
     [ObservableProperty] public partial string Status { get; private set; } = "";
     [ObservableProperty] public partial string? Details { get; private set; }
     [ObservableProperty] public partial string? Notices { get; private set; }
+    [ObservableProperty] public partial SyncState State { get; private set; }
     [ObservableProperty] public partial bool IsError { get; private set; }
     [ObservableProperty] public partial bool IsSyncing { get; private set; }
     [ObservableProperty] public partial bool HasProgress { get; private set; }
@@ -35,6 +36,7 @@ public sealed partial class SyncViewModel(MainViewModel main, string id) : Obser
         };
         _paused = config.Paused;
         PauseText = _paused ? "Nastavi" : "Pauziraj";
+        State = status.State;
         IsEnded = status.State == SyncState.Ended;
         IsError = status.State == SyncState.Error;
         IsSyncing = status.State == SyncState.Syncing;
@@ -43,7 +45,7 @@ public sealed partial class SyncViewModel(MainViewModel main, string id) : Obser
         Status = status.State switch
         {
             SyncState.Checking => "Provjeravam promjene…",
-            SyncState.UpToDate => "Sve je usklađeno" + (status.LastSync is { } t ? $" · zadnja promjena {(t.Date == DateTime.Today ? "u" : t.ToString("d. M. 'u'"))} {t:HH:mm}" : ""),
+            SyncState.UpToDate => "Sve je usklađeno" + (status.LastSync is { } t ? $" · zadnja promjena {Text.When(t)}" : ""),
             SyncState.Syncing when status.TotalBytes > 0 => $"{status.Message} · {Text.Size(status.DoneBytes)} od {Text.Size(status.TotalBytes)}",
             SyncState.Syncing => status.Message ?? "Sinkroniziram…",
             SyncState.Paused => "Pauzirano",

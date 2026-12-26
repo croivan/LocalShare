@@ -4,35 +4,37 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="Page" Color="#F3F4F1" />
-          <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="Line" Color="#DADDD6" />
-          <SolidColorBrush x:Key="Dash" Color="#9DA8A1" />
-          <SolidColorBrush x:Key="Ink" Color="#1C211E" />
-          <SolidColorBrush x:Key="Muted" Color="#59625C" />
-          <SolidColorBrush x:Key="Accent" Color="#1B6E53" />
-          <SolidColorBrush x:Key="AccentHover" Color="#155A44" />
+          <SolidColorBrush x:Key="Page" Color="#FAF7F2" />
+          <SolidColorBrush x:Key="Card" Color="#FFFEFC" />
+          <SolidColorBrush x:Key="Line" Color="#E8E3DB" />
+          <SolidColorBrush x:Key="Dash" Color="#B3A898" />
+          <SolidColorBrush x:Key="Ink" Color="#1C1917" />
+          <SolidColorBrush x:Key="Muted" Color="#6B645E" />
+          <SolidColorBrush x:Key="Accent" Color="#B95B05" />
+          <SolidColorBrush x:Key="Bright" Color="#D97706" />
+          <SolidColorBrush x:Key="AccentHover" Color="#984A03" />
           <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="AccentSoft" Color="#E1F0E9" />
-          <SolidColorBrush x:Key="WarnSoft" Color="#FBEFD3" />
-          <SolidColorBrush x:Key="WarnInk" Color="#5E4206" />
-          <SolidColorBrush x:Key="Danger" Color="#A93324" />
-          <SolidColorBrush x:Key="Scrim" Color="#80101512" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#FFF3DC" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#FDEFD0" />
+          <SolidColorBrush x:Key="WarnInk" Color="#5E3F06" />
+          <SolidColorBrush x:Key="Danger" Color="#B42318" />
+          <SolidColorBrush x:Key="Scrim" Color="#801C1510" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="Page" Color="#151816" />
-          <SolidColorBrush x:Key="Card" Color="#1F2421" />
-          <SolidColorBrush x:Key="Line" Color="#353C38" />
-          <SolidColorBrush x:Key="Dash" Color="#64706A" />
-          <SolidColorBrush x:Key="Ink" Color="#ECEFEC" />
-          <SolidColorBrush x:Key="Muted" Color="#A3ADA7" />
-          <SolidColorBrush x:Key="Accent" Color="#62C7A0" />
-          <SolidColorBrush x:Key="AccentHover" Color="#82D6B5" />
-          <SolidColorBrush x:Key="OnAccent" Color="#0C2219" />
-          <SolidColorBrush x:Key="AccentSoft" Color="#1E382E" />
-          <SolidColorBrush x:Key="WarnSoft" Color="#3B2F14" />
-          <SolidColorBrush x:Key="WarnInk" Color="#F2D596" />
-          <SolidColorBrush x:Key="Danger" Color="#F0907F" />
+          <SolidColorBrush x:Key="Page" Color="#171412" />
+          <SolidColorBrush x:Key="Card" Color="#211D1A" />
+          <SolidColorBrush x:Key="Line" Color="#3A342E" />
+          <SolidColorBrush x:Key="Dash" Color="#786E63" />
+          <SolidColorBrush x:Key="Ink" Color="#F3EEE8" />
+          <SolidColorBrush x:Key="Muted" Color="#B0A79D" />
+          <SolidColorBrush x:Key="Accent" Color="#F5A33B" />
+          <SolidColorBrush x:Key="Bright" Color="#F59E0B" />
+          <SolidColorBrush x:Key="AccentHover" Color="#FFB75C" />
+          <SolidColorBrush x:Key="OnAccent" Color="#2A1600" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#3A2912" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#3F2F12" />
+          <SolidColorBrush x:Key="WarnInk" Color="#F5D79A" />
+          <SolidColorBrush x:Key="Danger" Color="#F49A8C" />
           <SolidColorBrush x:Key="Scrim" Color="#A0000000" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
@@ -41,8 +43,8 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#1B6E53" />
-        <ColorPaletteResources x:Key="Dark" Accent="#62C7A0" />
+        <ColorPaletteResources x:Key="Light" Accent="#D97706" />
+        <ColorPaletteResources x:Key="Dark" Accent="#F59E0B" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://LocalShare/Views/Styles.axaml" />

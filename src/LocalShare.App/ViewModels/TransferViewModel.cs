@@ -1,60 +1,41 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using LocalShare.App.Views;
 using LocalShare.Core;
 
 namespace LocalShare.App.ViewModels;
 
-public sealed partial class TransferViewModel : ObservableObject
+/// <summary>Prijenos iz ovog pokretanja programa.</summary>
+public sealed class TransferViewModel : ActivityViewModel
 {
-    private readonly MainViewModel _main;
     private readonly Queue<(long Time, long Bytes)> _samples = [];
 
-    public TransferViewModel(MainViewModel main, Transfer transfer)
+    public TransferViewModel(MainViewModel main, Transfer transfer) : base(main)
     {
-        _main = main;
         Transfer = transfer;
         Refresh();
     }
 
     public Transfer Transfer { get; }
-    public string Direction => (Transfer.Incoming ? "Od: " : "Za: ") + Transfer.PeerName;
-
-    [ObservableProperty] public partial string Title { get; private set; } = "";
-    [ObservableProperty] public partial string Status { get; private set; } = "";
-    [ObservableProperty] public partial string? Problems { get; private set; }
-    [ObservableProperty] public partial double Percent { get; private set; }
-    [ObservableProperty] public partial bool IsActive { get; private set; }
-    [ObservableProperty] public partial bool IsWaiting { get; private set; }
-    [ObservableProperty] public partial bool IsFailed { get; private set; }
-    [ObservableProperty] public partial IconKind Icon { get; private set; }
-    [ObservableProperty] public partial bool CanOpen { get; private set; }
+    public override ActivityKind Kind => Transfer.Incoming ? ActivityKind.Received : ActivityKind.Sent;
+    protected override string? SavedPath => Transfer.SavedPath;
 
     public void Refresh()
     {
         var t = Transfer;
         var state = t.State;
         Title = t.Title;
+        Meta = (t.Incoming ? "Od: " : "Za: ") + t.PeerName;
         IsActive = t.IsActive;
         IsWaiting = state is TransferState.Preparing or TransferState.Waiting;
         IsFailed = state == TransferState.Failed;
-        Icon = state switch
-        {
-            TransferState.Completed => IconKind.Done,
-            TransferState.Failed or TransferState.Cancelled => IconKind.Failed,
-            _ => t.Incoming ? IconKind.Receive : IconKind.Send,
-        };
+        Icon = state is TransferState.Failed or TransferState.Cancelled ? IconKind.Failed : t.Incoming ? IconKind.Receive : IconKind.Send;
         CanOpen = t is { Incoming: true, State: TransferState.Completed };
         Percent = t.TotalBytes > 0 ? 100.0 * t.DoneBytes / t.TotalBytes : state == TransferState.Completed ? 100 : 0;
-        if (!IsActive && t.Problems is { Count: > 0 } problems)
-            Problems = string.Join("\n", problems.Take(5)) + (problems.Count > 5 ? $"\n…i još {problems.Count - 5}" : "");
-        Status = state switch
+        Note = state switch
         {
             TransferState.Preparing => "Pripremam popis datoteka…",
             TransferState.Waiting => "Čekam da druga strana prihvati…",
             TransferState.Running => RunningText(),
-            TransferState.Completed when Problems is not null => $"Gotovo, ali dio nije {(t.Incoming ? "stigao" : "poslan")} ({t.DoneFiles} od {t.TotalFiles})",
-            TransferState.Completed => t.TotalFiles == 0 ? "Gotovo" : $"Gotovo · {Text.Files(t.TotalFiles)}, {Text.Size(t.TotalBytes)}",
+            TransferState.Completed => null,
             TransferState.Cancelled => "Prekinuto",
             _ => t.Error ?? "Nije uspjelo",
         };
@@ -73,6 +54,5 @@ public sealed partial class TransferViewModel : ObservableObject
         return speed < 1 ? progress + " · čekam mrežu…" : $"{progress} · {Text.Size(speed)}/s · {Text.Remaining((Transfer.TotalBytes - done) / speed)}";
     }
 
-    [RelayCommand] private void Cancel() => Transfer.Cancel();
-    [RelayCommand] private void Open() { if (Transfer.SavedPath is { } p) _main.Shell.Reveal(p); }
+    protected override void OnCancel() => Transfer.Cancel();
 }

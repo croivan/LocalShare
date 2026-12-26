@@ -30,7 +30,7 @@ public sealed partial class LocalShareNode
 
     private void StartSync(SyncFolder folder)
     {
-        var session = new SyncSession(folder, Settings, _options.DataDir, _directory.Find, Connect);
+        var session = new SyncSession(folder, Settings, _options.DataDir, _directory.Find, Connect, Activity);
         _syncs[folder.Id] = session;
         session.Start();
         session.OnPeersChanged();

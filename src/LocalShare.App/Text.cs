@@ -14,6 +14,16 @@ internal static class Text
         return $"{n:N0} {form}";
     }
 
+    public static string When(DateTime t) => (DateTime.Today - t.Date).Days switch
+    {
+        0 => "danas",
+        1 => "jučer",
+        _ when t.Year == DateTime.Today.Year => t.ToString("d. M."),
+        _ => t.ToString("d. M. yyyy."),
+    } + t.ToString(" 'u' HH:mm");
+
+    public static string Capital(string s) => char.ToUpper(s[0]) + s[1..];
+
     public static string Files(long n) => Plural(n, "datoteka", "datoteke", "datoteka");
 
     public static string Size(double bytes)

@@ -32,15 +32,15 @@ Kasnije se to mijenja u Postavke sustava → Privatnost i sigurnost → Lokalna 
 ### Prvo slanje
 
 1. Otvori LocalShare na oba računala.
-2. Ako se pojavi žuta traka o vatrozidu, klikni **Dopusti** (na oba računala).
-3. Kad se drugo računalo pojavi, klikni **Upari** i na oba potvrdi da je kod isti.
-4. Povuci datoteke ili mapu na računalo.
+2. Ako na *Pregledu* piše da vatrozid ne pušta druga računala, klikni **Dopusti** (na oba računala).
+3. Kad se drugo računalo pojavi, ondje klikni **Upari** i na oba potvrdi da je kod isti.
+4. Povuci datoteke ili mapu bilo gdje u prozor, ili klikni **Pošalji datoteke**.
 
 Primljeno se sprema u `Preuzimanja\LocalShare`; mapa se mijenja u postavkama. LocalShare mora biti otvoren na oba računala.
 
 ## Sinkronizirane mape
 
-Klikni **Nova sinkronizacija**, odaberi mapu, računalo i smjer (oba, samo šalje ili samo prima), pa na drugom računalu
+Otvori *Sinkronizacija*, klikni **Nova sinkronizacija**, odaberi mapu, računalo i smjer (oba, samo šalje ili samo prima), pa na drugom računalu
 odaberi mapu i potvrdi. Promjene se prenose same, i kad je prozor zatvoren (LocalShare ostaje kod sata, a na Macu u traci izbornika).
 Ako drugo računalo nije upaljeno, promjene ga čekaju.
 
@@ -53,7 +53,7 @@ Ako drugo računalo nije upaljeno, promjene ga čekaju.
 
 ## Nadogradnja
 
-LocalShare povremeno pogleda ima li na GitHubu nova verzija. Kad je ima, na vrhu prozora (i u izborniku ikone kod sata) piše **Ažuriraj**.
+LocalShare povremeno pogleda ima li na GitHubu nova verzija. Kad je ima, na *Pregledu* (i u izborniku ikone kod sata) piše **Ažuriraj**.
 Jedan klik: preuzme je, zatvori se, zamijeni i ponovno otvori. Uparivanje, postavke i sinkronizirane mape ostaju.
 
 - Ako je novu verziju već preuzelo jedno tvoje računalo, ostala je uzimaju od njega, a ne s interneta.
@@ -64,7 +64,7 @@ Jedan klik: preuzme je, zatvori se, zamijeni i ponovno otvori. Uparivanje, posta
 - Na Macu LocalShare mora biti u mapi u koju smiješ pisati (npr. Aplikacije). Ako macOS pita smije li mijenjati aplikacije, dopusti.
 - Tko je imao stariji program, *Slanje*: LocalShare pri prvom pokretanju preuzme njegova uparena računala i postavke. Stari zatim obriši.
 
-**Ne vidi drugo računalo?** Provjeri da su oba na istoj mreži (ne na gostujućem Wi-Fiju), pa probaj *Dodaj po IP adresi*.
+**Ne vidi drugo računalo?** Provjeri da su oba na istoj mreži (ne na gostujućem Wi-Fiju), pa u *Računalima* probaj *Dodaj po IP adresi*.
 
 ## Razvoj
 

@@ -16,10 +16,18 @@ internal sealed class SyncSession : IDisposable
     private const long LeaseIdleMs = 120_000;
     private const int Batch = 200;
 
+    /// <summary>Što se u jednom krugu stvarno promijenilo, za popis aktivnosti.</summary>
+    private sealed class Tally
+    {
+        public int Files, Deleted;
+        public long Bytes;
+    }
+
     private sealed class Lease
     {
         public List<SyncItemDto> Items { get; } = [];
         public SemaphoreSlim InUse { get; } = new(1, 1);
+        public Tally Tally { get; } = new();
         public long LastActivity = Environment.TickCount64;
     }
 
@@ -27,6 +35,7 @@ internal sealed class SyncSession : IDisposable
     private readonly SettingsStore _settings;
     private readonly Func<string, Peer?> _findPeer;
     private readonly Func<Peer, PeerClient> _connect;
+    private readonly ActivityLog _activity;
     private readonly SyncTree _tree;
     private readonly SyncIndex _index;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -44,12 +53,13 @@ internal sealed class SyncSession : IDisposable
     private DateTime? _lastSync;
     private DateTime _trashEmptied;
 
-    public SyncSession(SyncFolder folder, SettingsStore settings, string dataDir, Func<string, Peer?> findPeer, Func<Peer, PeerClient> connect)
+    public SyncSession(SyncFolder folder, SettingsStore settings, string dataDir, Func<string, Peer?> findPeer, Func<Peer, PeerClient> connect, ActivityLog activity)
     {
         _id = folder.Id;
         _settings = settings;
         _findPeer = findPeer;
         _connect = connect;
+        _activity = activity;
         _tree = new SyncTree(folder.Folder, folder.Id);
         _index = new SyncIndex(Path.Combine(dataDir, "sinkronizacija", folder.Id + ".json"));
     }
@@ -267,13 +277,15 @@ internal sealed class SyncSession : IDisposable
             return TimeSpan.FromMinutes(1);
         }
 
+        var tally = new Tally();
         try
         {
-            await PushChangesAsync(client, url, name, changes, problems, Later, ct);
-            await PushDeletionsAsync(client, url, name, deletions, problems, Later, ct);
+            await PushChangesAsync(client, url, name, changes, problems, Later, tally, ct);
+            await PushDeletionsAsync(client, url, name, deletions, problems, Later, tally, ct);
         }
         finally
         {
+            Record(ActivityKind.SyncedOut, tally);
             try { await client.PostAsync(url + "end", new { }, CancellationToken.None, TimeSpan.FromSeconds(3)); }
             catch (PeerException) { } // propusnica sama istekne
         }
@@ -282,7 +294,7 @@ internal sealed class SyncSession : IDisposable
         return retry;
     }
 
-    private async Task PushChangesAsync(PeerClient client, string url, string name, List<Change> changes, List<string> problems, Action<TimeSpan> later, CancellationToken ct)
+    private async Task PushChangesAsync(PeerClient client, string url, string name, List<Change> changes, List<string> problems, Action<TimeSpan> later, Tally tally, CancellationToken ct)
     {
         var send = new List<(int Number, Change Change)>();
         Report(SyncState.Syncing, "Uspoređujem datoteke…", problems: problems);
@@ -324,6 +336,8 @@ internal sealed class SyncSession : IDisposable
                 {
                     await client.PutAsync($"{url}file/{number}", content, ct);
                     Agree(change);
+                    tally.Files++;
+                    tally.Bytes += change.Item.Size;
                 }
                 catch (PeerException e) when (content.ReadError is not null || e.Code is ErrorCodes.BadChecksum)
                 {
@@ -337,6 +351,15 @@ internal sealed class SyncSession : IDisposable
             done = before + change.Item.Size;
             if (Environment.TickCount64 - saved > 10_000) { _index.Save(); saved = Environment.TickCount64; }
         }
+    }
+
+    private void Record(ActivityKind kind, Tally tally)
+    {
+        if (tally is { Files: 0, Deleted: 0 } || Config is not { } config) return;
+        _activity.Add(new ActivityEntry(DateTime.Now, kind, config.Name, PeerName(config), TransferState.Completed)
+        {
+            SyncId = _id, TotalFiles = tally.Files, DoneFiles = tally.Files, Deleted = tally.Deleted, Bytes = tally.Bytes, SavedPath = config.Folder,
+        });
     }
 
     private void Agree(Change c)
@@ -356,7 +379,7 @@ internal sealed class SyncSession : IDisposable
         if (verdict == SyncVerdict.Locked) later(RetrySoon);
     }
 
-    private async Task PushDeletionsAsync(PeerClient client, string url, string name, List<SyncItemDto> deletions, List<string> problems, Action<TimeSpan> later, CancellationToken ct)
+    private async Task PushDeletionsAsync(PeerClient client, string url, string name, List<SyncItemDto> deletions, List<string> problems, Action<TimeSpan> later, Tally tally, CancellationToken ct)
     {
         // Prvo datoteke, pa mape od najdublje prema gore.
         var ordered = deletions.OrderBy(d => d.Hash.Length == 0).ThenByDescending(d => d.Path.Count(c => c == '/'));
@@ -365,7 +388,8 @@ internal sealed class SyncSession : IDisposable
             var reply = await client.PostAsync<SyncDeleteReply>(url + "delete", new SyncDeleteDto([.. batch]), ct, CheckCall);
             for (var i = 0; i < Math.Min(batch.Length, reply.Verdicts?.Count ?? 0); i++)
             {
-                if (reply.Verdicts![i] is SyncVerdict.Deleted or SyncVerdict.Kept) _index.Remove(batch[i].Path);
+                if (reply.Verdicts![i] == SyncVerdict.Deleted && batch[i].Hash.Length > 0) tally.Deleted++;
+                if (reply.Verdicts[i] is SyncVerdict.Deleted or SyncVerdict.Kept) _index.Remove(batch[i].Path);
                 else Problem(batch[i].Path, reply.Verdicts[i], name, problems, later);
             }
         }
@@ -418,6 +442,7 @@ internal sealed class SyncSession : IDisposable
 
     private void CloseLease()
     {
+        if (_lease is { } lease) Record(ActivityKind.SyncedIn, lease.Tally);
         _lease = null;
         _gate.Release();
         Signal(); // imamo li sad mi što poslati (npr. kopije sukoba)?
@@ -527,6 +552,8 @@ internal sealed class SyncSession : IDisposable
                         Notices = [.. Notices.TakeLast(9), $"„{item.Path}” je promijenjena na oba računala. Verzija s ovog računala sačuvana je kao „{copy}”."];
                 }
                 Remember(item);
+                lease.Tally.Files++;
+                lease.Tally.Bytes += item.Size;
                 return null;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return SyncVerdict.Locked; }
@@ -555,7 +582,9 @@ internal sealed class SyncSession : IDisposable
             foreach (var item in items)
             {
                 lease.LastActivity = Environment.TickCount64;
-                verdicts.Add(await DeleteItemAsync(item, ct));
+                var verdict = await DeleteItemAsync(item, ct);
+                if (verdict == SyncVerdict.Deleted && item.Hash.Length > 0) lease.Tally.Deleted++;
+                verdicts.Add(verdict);
             }
             return (null, new SyncDeleteReply(verdicts));
         }
