@@ -114,6 +114,6 @@ public sealed partial class ChooseDeviceViewModel(MainViewModel main, IReadOnlyL
 
 public sealed partial class HelpViewModel(MainViewModel main) : ObservableObject
 {
-    [RelayCommand] private void OpenGuide() => main.Shell.OpenWeb(Updater.Repository + "#readme");
+    [RelayCommand] private void OpenGuide() => main.Shell.OpenWeb(Updater.Repository + "/blob/main/README.hr.md");
     [RelayCommand] private void Close() => main.CloseDialog();
 }

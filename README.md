@@ -1,115 +1,154 @@
 # LocalShare
 
-Povučeš datoteku na računalo i ona stigne na njega. Bez oblaka, računa i kabela.
+**English** · [Hrvatski](README.hr.md)
 
-## Instalacija
+Drag a file onto a computer and it arrives there. No cloud, no account, no cable.
+
+LocalShare sends files and keeps folders in sync between Windows and Mac computers on your home network.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img src="docs/overview.png" alt="Overview page: a transfer in progress, recent activity and a computer waiting to be paired">
+</picture>
+
+- **Send anything** by dragging files or folders into the window. Size is limited only by disk space.
+- **Sync folders** in both directions or just one, in the background.
+- **Private:** files go straight from one computer to the other over an encrypted connection and never leave your network.
+- **Pair once** by comparing a six-digit code. Strangers on the same network can't send you anything.
+- **One-click updates**, checked against the publisher's signature.
+
+> [!NOTE]
+> The app's interface is currently in Croatian only. The instructions below give the Croatian labels with their meaning, and there is a [short glossary](#whats-what-in-the-app).
+
+## Install
 
 ### Windows
 
-Preuzmi **[LocalShare.exe](https://github.com/croivan/LocalShare/releases/latest/download/LocalShare.exe)**, stavi ga u mapu po želji i pokreni.
-Instalacije nema. Program nema plaćeni potpis, pa Windows može upozoriti: *Dodatne informacije* → *Svejedno pokreni*.
+Download **[LocalShare.exe](https://github.com/croivan/LocalShare/releases/latest/download/LocalShare.exe)**, put it in any folder and run it.
+There is no installer. The app has no paid code-signing certificate, so Windows may warn you: click *More info* → *Run anyway*.
 
 ### Mac
 
-Treba macOS 14 ili noviji. Otvori Terminal i zalijepi jedan redak.
+Requires macOS 14 or later. Open Terminal and paste one line.
 
-Za Apple čip (M1 i noviji):
+Apple silicon (M1 and later):
 
 ```sh
 curl -fL https://github.com/croivan/LocalShare/releases/latest/download/LocalShare-mac-arm64.tar.gz | tar -xz -C /Applications && open /Applications/LocalShare.app
 ```
 
-Za Intel:
+Intel:
 
 ```sh
 curl -fL https://github.com/croivan/LocalShare/releases/latest/download/LocalShare-mac-x64.tar.gz | tar -xz -C /Applications && open /Applications/LocalShare.app
 ```
 
-Naredba preuzme aplikaciju, stavi je u Aplikacije i otvori. Možeš i dvaput kliknuti arhivu, povući LocalShare u Aplikacije i otvoriti ga ondje,
-ali ako je preuzmeš preglednikom, macOS je neće odmah pustiti jer nema plaćeni Appleov potpis: *Postavke sustava* → *Privatnost i sigurnost* → *Svejedno otvori*. Kad Mac pita za lokalnu mrežu, dopusti.
-Kasnije se to mijenja u Postavke sustava → Privatnost i sigurnost → Lokalna mreža.
+This downloads the app, puts it in Applications and opens it. You can also double-click the archive and drag LocalShare to Applications yourself.
+If you downloaded it with a browser, macOS will block it at first because it has no paid Apple signature: go to *System Settings* → *Privacy & Security* → *Open Anyway*.
 
-### Prvo slanje
+When the Mac asks about the local network, allow it. You can change this later in *System Settings* → *Privacy & Security* → *Local Network*.
 
-1. Otvori LocalShare na oba računala.
-2. Ako na *Pregledu* piše da vatrozid ne pušta druga računala, klikni **Dopusti** (na oba računala).
-3. Kad se drugo računalo pojavi, ondje klikni **Upari** i na oba potvrdi da je kod isti.
-4. Povuci datoteke ili mapu bilo gdje u prozor, ili klikni **Pošalji datoteke**.
+## Send your first file
 
-Primljeno se sprema u `Preuzimanja\LocalShare`; mapa se mijenja u postavkama. LocalShare mora biti otvoren na oba računala.
+1. Open LocalShare on both computers.
+2. If *Pregled* (Overview) says the firewall is blocking other computers, click **Dopusti** (Allow). Do this on both.
+3. When the other computer appears, click **Upari** (Pair) and confirm on both that the code is the same.
+4. Drag files or a folder anywhere into the window, or click **Pošalji datoteke** (Send files).
 
-## Sinkronizirane mape
-
-Otvori *Sinkronizacija*, klikni **Nova sinkronizacija**, odaberi mapu, računalo i smjer (oba, samo šalje ili samo prima), pa na drugom računalu
-odaberi mapu i potvrdi. Promjene se prenose same, i kad je prozor zatvoren (LocalShare ostaje kod sata, a na Macu u traci izbornika).
-Ako drugo računalo nije upaljeno, promjene ga čekaju.
-
-- **Brisanje:** u oba smjera se uvijek prenosi. U jednom smjeru samo ako uključiš *Prenesi i brisanje*.
-- **Koš:** obrisane i zamijenjene datoteke stoje 30 dana u skrivenoj mapi `.slanje-kos` (izbornik ⋯ → *Obrisano i zamijenjeno*).
-- **Sukob:** ako istu datoteku promijeniš na oba računala, ostaju obje verzije, jedna s imenom računala i vremenom.
-- **Smjer** se mijenja tako da sinkronizaciju ukloniš na oba računala i postaviš ponovno; datoteke ostaju i ne šalju se iznova ako su iste.
-- Ne prenose se poveznice, privremene datoteke (`~$…`, `.part`, `.crdownload`) i sistemske sitnice (`.DS_Store`, `Thumbs.db`).
-- Ovo nije sigurnosna kopija: pogrešna izmjena prenese se i na drugo računalo, a koš se prazni.
-
-## Nadogradnja
-
-LocalShare povremeno pogleda ima li na GitHubu nova verzija. Kad je ima, na *Pregledu* (i u izborniku ikone kod sata) piše **Ažuriraj**.
-Jedan klik: preuzme je, zatvori se, zamijeni i ponovno otvori. Uparivanje, postavke i sinkronizirane mape ostaju.
-
-- Ako je novu verziju već preuzelo jedno tvoje računalo, ostala je uzimaju od njega, a ne s interneta.
-- Provjera novih verzija jedino je što LocalShare radi na internetu. Isključuje se u postavkama; datoteke nikad ne izlaze iz kućne mreže.
-- Bez interneta: paket `LocalShare.nadogradnja` iz [izdanja](https://github.com/croivan/LocalShare/releases) stavi uz LocalShare na jednom računalu.
-- Prihvaća se samo paket s potpisom izdavača i samo novija verzija.
-- Ako se nova verzija ne pokrene, vraća se stara. Ako usred zamjene nestane struje, stara je u istoj mapi pod imenom `~$LocalShare-staro`.
-- Na Macu LocalShare mora biti u mapi u koju smiješ pisati (npr. Aplikacije). Ako macOS pita smije li mijenjati aplikacije, dopusti.
-- Tko je imao stariji program, *Slanje*: LocalShare pri prvom pokretanju preuzme njegova uparena računala i postavke. Stari zatim obriši.
-
-**Ne vidi drugo računalo?** Provjeri da su oba na istoj mreži (ne na gostujućem Wi-Fiju), pa u *Računalima* probaj *Dodaj po IP adresi*.
-
-## Razvoj
-
-Treba .NET 10 SDK.
-
-| Što | Naredba |
+| Pair once | Drop files on a computer |
 |---|---|
-| Testovi | `dotnet test tests/LocalShare.Tests` |
-| Novo izdanje na GitHub | povećaj `Version` u `Directory.Build.props`, spremi i pošalji promjene, pa `.\objavi.ps1 -GitHub` |
-| Izdanje samo u mapu `izdanje` | `.\objavi.ps1` |
-| Samo arhive za Mac | `.\objavi-mac.ps1` |
-| Dvije kopije na jednom računalu | `LocalShare.exe --profil a` i `LocalShare.exe --profil b` |
+| ![Pairing code, identical on both computers](docs/pairing.png) | ![Computers page with a drop area](docs/computers.png) |
 
-- `src/LocalShare.Core`: identitet, mDNS, uparivanje, prijenos i vatrozid, bez sučelja
-- `src/LocalShare.App`: Avalonia sučelje
-- `tests/LocalShare.Tests`: dva prava čvora preko TLS-a i cijeli tok kroz sučelje bez zaslona
+Received files go to a `LocalShare` folder inside Downloads, which you can change in the settings. LocalShare must be running on both computers.
 
-### Ključ izdavača
+**Can't see the other computer?** Make sure both are on the same network (not guest Wi-Fi), then try *Računala* (Computers) → **Dodaj po IP adresi** (Add by IP address).
 
-Paket se potpisuje ključem `%USERPROFILE%\.slanje\kljuc-izdanja.pem`. **Spremi njegovu kopiju na sigurno i nikome je ne daj.**
-Tko ima ključ, može tvojim računalima ponuditi svoju verziju; ako ga izgubiš, sljedeća verzija mora se opet instalirati ručno.
-Novi ključ radi `dotnet run --project tools/LocalShare.Paket -- kljuc <datoteka>`, a ispisani javni dio ide u `UpdatePackage.PublisherKey`.
+## Synced folders
 
-Oznake `slanje` u protokolu i skrivenim mapama ostale su iz vremena prije preimenovanja, da stara uparivanja i sinkronizirane mape rade dalje.
+![Sync page with two folders](docs/sync.png)
 
-### Protokol
+Open *Sinkronizacija* (Sync), click **Nova sinkronizacija** (New sync), choose a folder, a computer and a direction (both ways, send only or receive only). Then pick a folder on the other computer and confirm.
+Changes transfer on their own, even with the window closed: LocalShare stays in the system tray, or in the menu bar on a Mac. If the other computer is off, changes wait for it.
 
-HTTPS na priključku 45870 (ako je zauzet, na slobodnom), oglas `_slanje._tcp` preko mDNS-a. Ako mDNS ne prolazi, aplikacija sama
-pita adrese u istoj podmreži (najviše 254) sluša li na njima LocalShare: svakih 30 s dok nikoga ne vidi, inače svakih 5 min. Identitet uređaja je
-SHA-256 otisak njegova certifikata; oba kraja ga moraju pokazati. Kod za uparivanje računa se iz oba otiska i dva
-slučajna broja, a pokretač se na svoj obveže unaprijed, pa ga napadač u sredini ne može namjestiti.
-Svaka datoteka ide kao jedan zahtjev sa SHA-256 zbrojem na kraju i na svoje mjesto dolazi tek nakon provjere.
+- **Deletions** always carry over in two-way sync. In one-way sync they do so only if you turn on *Prenesi i brisanje* (Also transfer deletions).
+- **Trash:** deleted and replaced files are kept for 30 days in a hidden `.slanje-kos` folder (menu ⋯ → *Obrisano i zamijenjeno*).
+- **Conflicts:** if you change the same file on both computers, both versions are kept, one marked with the computer's name and the time.
+- **Changing direction:** remove the sync on both computers and set it up again. Files stay, and identical ones are not sent again.
+- **Not synced:** links, temporary files (`~$…`, `.part`, `.crdownload`) and system files such as `.DS_Store` and `Thumbs.db`.
+- **This is not a backup.** A bad edit is copied to the other computer too, and the trash is emptied over time.
 
-Obrnute veze (`Links.cs`): ako se jedno računalo ne može samo spojiti (macOS bez dopuštenja za lokalnu mrežu, vatrozid), drugo mu drži
-otvorene prazne veze pa ono kroz njih šalje. Unutar njih ide ista TLS sesija s provjerom oba certifikata.
+## Updates
 
-Sinkronizacija (`Sync/`): svako računalo šalje samo svoje promjene u odnosu na zadnje usklađeno stanje, a u istom trenutku
-mapu mijenja samo jedna strana. Datoteka `.slanje-mapa` potvrđuje da je to prava mapa, pa isključeni disk ne izgleda kao brisanje.
+LocalShare occasionally checks GitHub for a new version. When there is one, **Ažuriraj** (Update) appears on *Pregled* and in the tray menu.
+One click downloads it, closes the app, replaces it and opens it again. Pairings, settings and synced folders are kept.
 
-Nadogradnja (`UpdatePackage.cs`, `LocalShareNode.Updates.cs`, `Updater.cs`): računalo u javljanju navede verziju paketa koji ima, a upareno ga
-preuzme s `/api/update`. Zadnju verziju na GitHubu (`OnlineReleases.cs`) otkriva preusmjeravanje s `releases/latest`. Zamjenu radi nova verzija pokrenuta sa strane (`--zamijeni`), jer se program ne može pouzdano zamijeniti dok radi.
+- Once one of your computers has the new version, the others get it from that computer instead of the internet.
+- This check is the only thing LocalShare does on the internet, and you can turn it off in the settings.
+- To update offline, put `LocalShare.nadogradnja` from [Releases](https://github.com/croivan/LocalShare/releases) next to LocalShare on one computer.
+- Only newer versions signed by the publisher are accepted.
+- If the new version doesn't start, the old one is restored. If the power fails halfway, the old one is in the same folder as `~$LocalShare-staro`.
+- On a Mac, LocalShare must be in a folder you can write to, such as Applications. If macOS asks whether it may modify apps, allow it.
 
-Podaci aplikacije su u `%APPDATA%\LocalShare`; privatni ključ je zaštićen Windows računom (DPAPI).
-Na Macu su u `~/Library/Application Support/LocalShare`, a ključ može čitati samo tvoj korisnički račun.
+## What's what in the app
 
-## Licence
+| Croatian | English |
+|---|---|
+| Pregled | Overview |
+| Računala | Computers |
+| Prijenosi | Transfers |
+| Sinkronizacija | Sync |
+| Primljene datoteke | Received files |
+| Postavke | Settings |
+| Pomoć | Help |
+| Pošalji datoteke / Pošalji mapu | Send files / Send folder |
+| Upari | Pair |
+| Da, isti je / Odbij | Yes, it matches / Reject |
+| Prihvati | Accept |
+| Dopusti | Allow |
+| Ažuriraj / Kasnije | Update / Later |
+| Treba tvoju pažnju | Needs your attention |
 
-Biblioteke koje program koristi popisane su u [LICENCE-BIBLIOTEKA.md](LICENCE-BIBLIOTEKA.md).
+## Development
+
+Requires the .NET 10 SDK. Release scripts run in PowerShell 7 on Windows, including the Mac builds.
+
+| Task | Command |
+|---|---|
+| Run the tests | `dotnet test tests/LocalShare.Tests` |
+| Publish a release to GitHub | raise `Version` in `Directory.Build.props`, commit and push, then `.\objavi.ps1 -GitHub` |
+| Build a release into `izdanje` only | `.\objavi.ps1` |
+| Build only the Mac archives | `.\objavi-mac.ps1` |
+| Run two copies on one computer | `LocalShare.exe --profil a` and `LocalShare.exe --profil b` |
+
+- `src/LocalShare.Core`: identity, discovery, pairing, transfers, sync and firewall, with no UI
+- `src/LocalShare.App`: the [Avalonia](https://avaloniaui.net) UI
+- `tests/LocalShare.Tests`: real nodes talking over TLS, and the whole UI flow run headless
+
+GitHub Actions opens and updates every build on macOS 15 and 26 (Apple silicon) and macOS 15 (Intel).
+
+### Publisher key
+
+The update package is signed with `%USERPROFILE%\.slanje\kljuc-izdanja.pem`, which is never part of the repository. Whoever holds this key can offer their own version to installed copies; if it is lost, the next version must be installed by hand.
+To create one for a fork, run `dotnet run --project tools/LocalShare.Paket -- kljuc <file>` and put the printed public part in `UpdatePackage.PublisherKey`.
+
+### How it works
+
+**Discovery.** Computers announce themselves as `_slanje._tcp` over mDNS and listen for HTTPS on port 45870, or on a free port if that one is taken. If mDNS doesn't get through, LocalShare asks the addresses in its own subnet (at most 254) whether it is running there.
+
+**Identity and pairing.** A device is identified by the SHA-256 fingerprint of its certificate, and both ends must present theirs. The pairing code is derived from both fingerprints and two random numbers. The initiator commits to its number in advance, so someone in the middle can't force a matching code.
+
+**Transfers.** Each file is one request with a SHA-256 checksum at the end, and is moved into place only after it has been verified.
+
+**Reverse connections** (`Links.cs`). If one computer can't connect out, for example a Mac without local network permission, the other keeps idle connections open for it to send through. They carry the same TLS session, with both certificates checked.
+
+**Sync** (`Sync/`). Each computer sends only its own changes since the last agreed state, and only one side modifies the folder at a time. A `.slanje-mapa` file marks the real folder, so an unplugged drive doesn't look like a mass deletion.
+
+**Updates** (`UpdatePackage.cs`, `Updater.cs`). A paired computer advertises the package it has, and others fetch it from there. The new version itself performs the replacement, because a running app can't reliably replace itself.
+
+**Data** is stored in `%APPDATA%\LocalShare`, with the private key protected by your Windows account (DPAPI). On a Mac it is in `~/Library/Application Support/LocalShare`, and only your user can read the key.
+
+The `slanje` names in the protocol and hidden folders come from the app's original name and are kept so that existing pairings and synced folders keep working.
+
+## Licences
+
+The libraries LocalShare uses are listed in [LICENCE-BIBLIOTEKA.md](LICENCE-BIBLIOTEKA.md) (in Croatian).
