@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LocalShare.App.ViewModels" xmlns:v="using:LocalShare.App.Views"
+             x:Class="LocalShare.App.Views.DeviceTile" x:DataType="vm:DeviceViewModel">
+  <Border Classes="card" Padding="16" Margin="0,0,14,14">
+    <StackPanel Spacing="14">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="quiet" Content="⋯" Padding="9,3" VerticalAlignment="Center"
+                IsVisible="{Binding IsTrusted}" AutomationProperties.Name="Mogućnosti uređaja" ToolTip.Tip="Mogućnosti">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="Primaj bez pitanja" ToggleType="CheckBox" IsChecked="{Binding AutoAccept, Mode=OneWay}" Command="{Binding ToggleAutoAcceptCommand}" />
+              <MenuItem Header="Ukloni uparivanje" Command="{Binding ForgetCommand}" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Border DockPanel.Dock="Left" Classes="badge" Classes.on="{Binding IsOnline}" Width="42" Height="42" Margin="0,0,12,0" VerticalAlignment="Top">
+          <v:Icon Kind="Computer" Width="22" Height="22" />
+        </Border>
+        <StackPanel VerticalAlignment="Center" Spacing="1">
+          <TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+          <TextBlock Classes="muted" Text="{Binding StatusText}" TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
+      <Button Classes="primary" Content="Upari" HorizontalAlignment="Stretch" Command="{Binding PairCommand}" IsVisible="{Binding CanPair}" />
+      <StackPanel Spacing="6" IsVisible="{Binding CanSend}">
+        <Button Classes="zone" Command="{Binding SendFilesCommand}" AutomationProperties.Name="Odaberi datoteke za slanje">
+          <StackPanel Spacing="8">
+            <v:Icon Kind="Drop" Width="28" Height="28" HorizontalAlignment="Center" Foreground="{DynamicResource Accent}" />
+            <TextBlock Text="Povuci datoteke ili mapu ovamo" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+            <TextBlock Classes="muted" Text="ili klikni i odaberi datoteke" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="quiet" Content="Odaberi mapu…" HorizontalAlignment="Center" Command="{Binding SendFolderCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,7 @@
+bin/
+obj/
+izdanje/
+
+# Privatni ključ izdavača ne smije ovamo
+*.pem
+*.nadogradnja

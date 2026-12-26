@@ -1,0 +1,50 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LocalShare.App.App" Name="LocalShare" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Page" Color="#F3F4F1" />
+          <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Line" Color="#DADDD6" />
+          <SolidColorBrush x:Key="Dash" Color="#9DA8A1" />
+          <SolidColorBrush x:Key="Ink" Color="#1C211E" />
+          <SolidColorBrush x:Key="Muted" Color="#59625C" />
+          <SolidColorBrush x:Key="Accent" Color="#1B6E53" />
+          <SolidColorBrush x:Key="AccentHover" Color="#155A44" />
+          <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#E1F0E9" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#FBEFD3" />
+          <SolidColorBrush x:Key="WarnInk" Color="#5E4206" />
+          <SolidColorBrush x:Key="Danger" Color="#A93324" />
+          <SolidColorBrush x:Key="Scrim" Color="#80101512" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Page" Color="#151816" />
+          <SolidColorBrush x:Key="Card" Color="#1F2421" />
+          <SolidColorBrush x:Key="Line" Color="#353C38" />
+          <SolidColorBrush x:Key="Dash" Color="#64706A" />
+          <SolidColorBrush x:Key="Ink" Color="#ECEFEC" />
+          <SolidColorBrush x:Key="Muted" Color="#A3ADA7" />
+          <SolidColorBrush x:Key="Accent" Color="#62C7A0" />
+          <SolidColorBrush x:Key="AccentHover" Color="#82D6B5" />
+          <SolidColorBrush x:Key="OnAccent" Color="#0C2219" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#1E382E" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#3B2F14" />
+          <SolidColorBrush x:Key="WarnInk" Color="#F2D596" />
+          <SolidColorBrush x:Key="Danger" Color="#F0907F" />
+          <SolidColorBrush x:Key="Scrim" Color="#A0000000" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#1B6E53" />
+        <ColorPaletteResources x:Key="Dark" Accent="#62C7A0" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://LocalShare/Views/Styles.axaml" />
+  </Application.Styles>
+</Application>

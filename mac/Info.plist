@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>LocalShare</string>
+  <key>CFBundleDisplayName</key><string>LocalShare</string>
+  <key>CFBundleIdentifier</key><string>io.github.croivan.localshare</string>
+  <key>CFBundleVersion</key><string>0.4.0</string>
+  <key>CFBundleShortVersionString</key><string>0.4.0</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleExecutable</key><string>LocalShare</string>
+  <key>CFBundleIconFile</key><string>localshare</string>
+  <key>CFBundleDevelopmentRegion</key><string>hr</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>LocalShare preko lokalne mreže pronalazi tvoja računala i šalje im datoteke.</string>
+  <key>NSBonjourServices</key><array><string>_slanje._tcp</string></array>
+</dict>
+</plist>
